@@ -64,7 +64,7 @@ function buildChartData(history: EmailHistory[]) {
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { senderEmail } = useAuth();
+  const { smtpStatus, openSmtpWizard } = useAuth();
   const [stats, setStats] = useState<Stats>({ total: 0, sent: 0, failed: 0, pending: 0, unique: 0 });
   const [recent, setRecent] = useState<EmailHistory[]>([]);
   const [resume, setResume] = useState<Resume | null>(null);
@@ -112,6 +112,12 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      {smtpStatus && !smtpStatus.isConfigured && (
+        <div className="flex flex-col gap-3 rounded-xl border border-[#F59E0B]/20 bg-[#F59E0B]/10 p-4 text-sm text-[#F59E0B] sm:flex-row sm:items-center sm:justify-between">
+          <span>Your Gmail account is not connected. Configure SMTP to start sending emails.</span>
+          <Button size="sm" onClick={openSmtpWizard}>Configure SMTP Now</Button>
+        </div>
+      )}
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <StatCard label="Total Sent" value={stats.total} icon={<Send size={18} className="text-[#2878ED]" />} color="bg-[#2878ED]/10" loading={loading} />
@@ -122,10 +128,10 @@ export default function Dashboard() {
         <Card className="p-5">
           <p className="text-sm text-[#A5B3CC] mb-1">SMTP Sender</p>
           <div className="flex items-center gap-2 mt-2">
-            <div className={`w-2.5 h-2.5 rounded-full ${senderEmail ? 'bg-[#22C55E] shadow-[0_0_8px_#22C55E]' : 'bg-[#EF4444]'}`} />
-            <span className="text-sm font-medium text-[#F1F5FF]">{senderEmail ? 'Configured' : 'Not configured'}</span>
+            <div className={`w-2.5 h-2.5 rounded-full ${smtpStatus?.isConfigured ? 'bg-[#22C55E] shadow-[0_0_8px_#22C55E]' : 'bg-[#EF4444]'}`} />
+            <span className="text-sm font-medium text-[#F1F5FF]">{smtpStatus?.isConfigured ? 'Configured' : 'Not configured'}</span>
           </div>
-          {senderEmail && <p className="text-xs text-[#A5B3CC] mt-1 truncate">{senderEmail}</p>}
+          {smtpStatus?.isConfigured && <p className="text-xs text-[#A5B3CC] mt-1 truncate">{smtpStatus.senderEmail}</p>}
         </Card>
       </div>
 

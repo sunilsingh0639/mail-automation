@@ -9,13 +9,15 @@ import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
+import { smtpService } from '../../services/smtp.service';
 
 export default function Settings() {
-  const { senderEmail, signOut } = useAuth();
+  const { smtpStatus, signOut, openSmtpWizard, refreshSmtpStatus } = useAuth();
   const [senderName, setSenderName] = useState('');
   const [duplicateProtection, setDuplicateProtection] = useState(true);
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmClearResume, setConfirmClearResume] = useState(false);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
 
   useEffect(() => {
     settingsService.get().then(response => {
@@ -58,6 +60,23 @@ export default function Settings() {
     toast.success('Resume deleted');
   };
 
+  const handleDisconnect = async () => {
+    await smtpService.disconnect();
+    await refreshSmtpStatus();
+    setConfirmDisconnect(false);
+    toast.success('Gmail SMTP disconnected');
+  };
+
+  const testSmtp = async () => {
+    try {
+      await smtpService.testConnection();
+      await refreshSmtpStatus();
+      toast.success('Gmail SMTP connection verified');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'SMTP test failed');
+    }
+  };
+
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <h2 className="text-xl font-bold text-[#F1F5FF]" style={{ fontFamily: 'Manrope, sans-serif' }}>Settings</h2>
@@ -65,20 +84,36 @@ export default function Settings() {
       {/* SMTP sender */}
       <Card className="p-5">
         <h3 className="font-semibold text-[#F1F5FF] mb-4">SMTP Sender</h3>
-        <div className="flex items-center gap-3 rounded-xl bg-[#0B1529] p-3">
-          <Mail size={20} className="text-[#2878ED]" />
-          <div className="min-w-0">
-            <p className="text-xs text-[#A5B3CC]">Configured sender email</p>
-            <p className="truncate text-sm font-medium text-[#F1F5FF]">{senderEmail || 'Not configured on the backend'}</p>
+        {smtpStatus?.isConfigured ? (
+          <div className="space-y-3">
+            <div className="rounded-xl bg-[#0B1529] p-3">
+              <p className="text-xs text-[#A5B3CC]">Connected Gmail Address</p>
+              <p className="text-sm font-medium text-[#F1F5FF]">{smtpStatus.senderEmail}</p>
+              <p className="mt-2 text-xs text-[#22C55E]">SMTP Configured · Ready</p>
+              <p className="mt-1 text-xs text-[#A5B3CC]">Sender: {smtpStatus.senderDisplayName}</p>
+              <p className="text-xs text-[#A5B3CC]">{smtpStatus.host}:{smtpStatus.port} · {smtpStatus.securityType}</p>
+              {smtpStatus.lastTestedAt && <p className="text-xs text-[#A5B3CC]">Last verified: {new Date(smtpStatus.lastTestedAt).toLocaleString()}</p>}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="secondary" onClick={testSmtp}>Test Connection</Button>
+              <Button size="sm" onClick={openSmtpWizard}>Update App Password</Button>
+              <Button size="sm" variant="danger" onClick={() => setConfirmDisconnect(true)}>Disconnect Gmail</Button>
+            </div>
           </div>
-          <span className={`ml-auto flex-shrink-0 text-xs ${senderEmail ? 'text-[#22C55E]' : 'text-[#EF4444]'}`}>
-            {senderEmail ? 'Ready' : 'Not configured'}
-          </span>
-        </div>
-        {!senderEmail && (
-          <p className="mt-3 text-xs text-[#A5B3CC]">
-            Configure the sender address and Gmail App Password in backend User Secrets or environment variables. Credentials are never sent to this page.
-          </p>
+        ) : (
+          <div className="space-y-3">
+            <div className="flex items-center gap-3 rounded-xl bg-[#0B1529] p-3">
+              <Mail size={20} className="text-[#EF4444]" />
+              <div>
+                <p className="text-sm font-medium text-[#F1F5FF]">SMTP Not Configured</p>
+                <p className="text-xs text-[#A5B3CC]">{smtpStatus?.requiresReauthentication ? 'Reauthentication Required' : 'Email sending is disabled'}</p>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" onClick={openSmtpWizard}>Configure Gmail SMTP</Button>
+              <Button size="sm" variant="secondary" onClick={openSmtpWizard}>Setup Instructions</Button>
+            </div>
+          </div>
         )}
       </Card>
 
@@ -151,6 +186,14 @@ export default function Settings() {
         confirmLabel="Delete Resume"
         onConfirm={handleClearResume}
         onCancel={() => setConfirmClearResume(false)}
+      />
+      <ConfirmDialog
+        open={confirmDisconnect}
+        title="Disconnect Gmail"
+        message="This removes the saved Gmail App Password and disables email sending."
+        confirmLabel="Disconnect"
+        onConfirm={handleDisconnect}
+        onCancel={() => setConfirmDisconnect(false)}
       />
     </div>
   );

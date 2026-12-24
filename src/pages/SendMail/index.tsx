@@ -39,7 +39,7 @@ type TabId = 'manual' | 'ocr' | 'excel';
 
 export default function SendMail() {
   const navigate = useNavigate();
-  const { senderEmail } = useAuth();
+  const { smtpStatus, openSmtpWizard } = useAuth();
   const [tab, setTab] = useState<TabId>('manual');
   const [manualText, setManualText] = useState('');
   const [recipients, setRecipients] = useState<Recipient[]>([]);
@@ -90,7 +90,7 @@ export default function SendMail() {
   };
 
   const handleSend = async () => {
-    if (!senderEmail) { toast.error('SMTP sender is not configured. Contact the application administrator.'); return; }
+    if (!smtpStatus?.isConfigured) { openSmtpWizard(); toast.error('SMTP sender is not configured.'); return; }
     if (!resume) { toast.error('Please upload a resume first'); navigate('/resume'); return; }
     if (!template) { toast.error('Please create an email template first'); navigate('/template'); return; }
     const selected = recipients.filter(r => r.isSelected && r.isValid);
@@ -101,7 +101,7 @@ export default function SendMail() {
 
   const startSending = async () => {
     setShowPreview(false);
-    if (!senderEmail || !resume || !template) return;
+    if (!smtpStatus?.isConfigured || !resume || !template) return;
     const selected = recipients.filter(r => r.isSelected && r.isValid);
     if (sendingRef.current) { toast.error('Sending already in progress'); return; }
     sendingRef.current = true;
@@ -161,7 +161,7 @@ export default function SendMail() {
         <h2 className="text-xl font-bold text-[#F1F5FF]" style={{ fontFamily: 'Manrope, sans-serif' }}>Send Mail</h2>
         <Button
           icon={<Send size={16} />}
-          disabled={!selectedCount || isSending || !senderEmail}
+          disabled={!selectedCount || isSending || !smtpStatus?.isConfigured}
           loading={isSending}
           onClick={handleSend}
         >
@@ -170,9 +170,11 @@ export default function SendMail() {
       </div>
 
       {/* Warnings */}
-      {!senderEmail && (
+      {!smtpStatus?.isConfigured && (
         <div className="flex items-center gap-3 p-4 bg-[#EF4444]/10 border border-[#EF4444]/20 rounded-xl text-sm text-[#EF4444]">
-          <AlertCircle size={16} /> SMTP sender is not configured. Ask the application administrator to set it up.
+          <AlertCircle size={16} />
+          <span>SMTP sender is not configured.</span>
+          <button className="ml-auto underline" onClick={openSmtpWizard}>Configure SMTP</button>
         </div>
       )}
       {!resume && (
@@ -238,13 +240,13 @@ export default function SendMail() {
       )}
 
       {/* Preview dialog */}
-      {showPreview && template && resume && senderEmail && (
+      {showPreview && template && resume && smtpStatus?.isConfigured && smtpStatus.senderEmail && (
         <EmailPreviewDialog
           open={showPreview}
           template={template}
           resume={resume}
           recipients={recipients}
-          senderEmail={senderEmail}
+          senderEmail={smtpStatus.senderEmail}
           onConfirm={startSending}
           onCancel={() => setShowPreview(false)}
         />

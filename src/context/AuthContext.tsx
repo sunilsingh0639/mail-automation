@@ -1,11 +1,17 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authService, type AppUser } from '../services/auth.service';
+import { smtpService, type SmtpStatus } from '../services/smtp.service';
 
 interface AuthContextType {
   user: AppUser | null;
   senderEmail: string | null;
   isLoading: boolean;
   sessionError: string | null;
+  smtpStatus: SmtpStatus | null;
+  smtpWizardOpen: boolean;
+  openSmtpWizard: () => void;
+  closeSmtpWizard: () => void;
+  refreshSmtpStatus: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -17,6 +23,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [senderEmail, setSenderEmail] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [sessionError, setSessionError] = useState<string | null>(null);
+  const [smtpStatus, setSmtpStatus] = useState<SmtpStatus | null>(null);
+  const [smtpWizardOpen, setSmtpWizardOpen] = useState(false);
+
+  const refreshSmtpStatus = useCallback(async () => {
+    const response = await smtpService.status();
+    setSmtpStatus(response.data);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -25,6 +38,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!active) return;
         setUser(response.data.authenticated ? response.data.user : null);
         setSenderEmail(response.data.senderEmail);
+        if (response.data.authenticated) {
+          smtpService.status().then(statusResponse => {
+            if (!active) return;
+            setSmtpStatus(statusResponse.data);
+          }).catch(() => {});
+        }
       })
       .catch(error => {
         if (!active) return;
@@ -40,6 +59,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const response = await authService.signIn(email, password);
     setUser(response.data.user);
     setSenderEmail(response.data.senderEmail);
+    try {
+      const statusResponse = await smtpService.status();
+      setSmtpStatus(statusResponse.data);
+      setSmtpWizardOpen(!statusResponse.data.isConfigured);
+    } catch {
+      setSmtpStatus(null);
+    }
     setSessionError(null);
   }, []);
 
@@ -47,10 +73,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await authService.signOut();
     setUser(null);
     setSenderEmail(null);
+    setSmtpStatus(null);
+    setSmtpWizardOpen(false);
   }, []);
 
+  const openSmtpWizard = useCallback(() => setSmtpWizardOpen(true), []);
+  const closeSmtpWizard = useCallback(() => setSmtpWizardOpen(false), []);
+
   return (
-    <AuthContext.Provider value={{ user, senderEmail, isLoading, sessionError, signIn, signOut }}>
+    <AuthContext.Provider value={{
+      user,
+      senderEmail,
+      isLoading,
+      sessionError,
+      smtpStatus,
+      smtpWizardOpen,
+      openSmtpWizard,
+      closeSmtpWizard,
+      refreshSmtpStatus,
+      signIn,
+      signOut,
+    }}>
       {children}
     </AuthContext.Provider>
   );
