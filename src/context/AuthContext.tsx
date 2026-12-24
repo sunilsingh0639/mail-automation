@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { GmailUser } from '../types';
 import { authService } from '../services/auth.service';
+import { gmailService } from '../services/gmail.service';
+import toast from 'react-hot-toast';
 
 interface AuthContextType {
   user: GmailUser | null;
@@ -13,29 +15,32 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<GmailUser | null>(() => {
-    const saved = localStorage.getItem('gmail_user_info');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [user, setUser] = useState<GmailUser | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
 
-  useEffect(() => { authService.init().catch(() => {}); }, []);
+  useEffect(() => {
+    gmailService.account().then((response: any) => {
+      const account = response.data;
+      if (account?.connected) setUser({ email: account.email, name: account.email, picture: '', accessToken: '' });
+    }).catch(() => {});
+  }, []);
 
   const connect = useCallback(async () => {
     setIsConnecting(true);
     try {
       const gmailUser = await authService.signIn();
       setUser(gmailUser);
-      localStorage.setItem('gmail_user_info', JSON.stringify({ email: gmailUser.email, name: gmailUser.name, picture: gmailUser.picture }));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to connect Gmail.');
     } finally {
       setIsConnecting(false);
     }
   }, []);
 
   const disconnect = useCallback(() => {
+    gmailService.disconnect().catch(() => {});
     authService.signOut();
     setUser(null);
-    localStorage.removeItem('gmail_user_info');
   }, []);
 
   return (

@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Send, CheckCircle, Clock, XCircle, Users, Wifi, Plus, FileText, Mail, Image } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { historyRepository } from '../../database/history.repository';
-import { resumeRepository } from '../../database/resume.repository';
-import { templateRepository } from '../../database/template.repository';
+import { dashboardService } from '../../services/dashboard.service';
+import { resumeService } from '../../services/resume.service';
+import { mailTemplateService } from '../../services/mail-template.service';
 import { useAuth } from '../../context/AuthContext';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
@@ -74,17 +74,31 @@ export default function Dashboard() {
 
   useEffect(() => {
     async function load() {
-      const [s, all, r, t] = await Promise.all([
-        historyRepository.getStats(),
-        historyRepository.getAll(),
-        resumeRepository.getActive(),
-        templateRepository.getOrCreateDefault(),
+      const [summary, recentResponse, statistics, resumes, templates] = await Promise.all([
+        dashboardService.summary(),
+        dashboardService.recentActivity(),
+        dashboardService.statistics(),
+        resumeService.list(),
+        mailTemplateService.list(),
       ]);
-      setStats(s);
-      setRecent(all.slice(0, 8));
-      setChartData(buildChartData(all));
-      setResume(r || null);
-      setTemplate(t);
+      const s = summary.data;
+      setStats({
+        total: s.totalEmailsSent,
+        sent: s.successfulEmailSubmissions,
+        failed: s.failedEmails,
+        pending: s.pendingEmails,
+        unique: s.uniqueRecipients,
+      });
+      setRecent((recentResponse.data || []).map((h: any) => ({
+        id: h.id, batchId: h.batchId, recipientEmail: h.recipientEmail, subject: h.subject, body: h.body,
+        resumeFileName: h.resumeFileName || '', resumeVersion: h.resumeVersion, status: h.submissionStatus.toLowerCase(),
+        gmailMessageId: h.gmailMessageId, createdAt: new Date(h.createdDate), sentAt: h.sentDate ? new Date(h.sentDate) : undefined,
+      })));
+      setChartData((statistics.data.daily || []).map((d: any) => ({ date: d.date, sent: d.sent, failed: d.failed })));
+      const r = resumes.data?.find((item: any) => item.isDefault) || resumes.data?.[0];
+      setResume(r ? { id: r.id, fileName: r.originalFileName, fileType: r.contentType, fileSize: r.fileSize, fileBlob: new Blob(), version: r.version, isActive: r.isActive, uploadedAt: new Date(r.uploadedAt), updatedAt: new Date(r.updatedDate) } : null);
+      const t = templates.data?.find((item: any) => item.isDefault) || templates.data?.[0];
+      setTemplate(t ? { id: t.id, subject: t.emailSubject, bodyHtml: t.emailBodyHtml, bodyText: t.emailBodyPlainText, version: 1, createdAt: new Date(t.createdDate), updatedAt: new Date(t.updatedDate) } : null);
       setLoading(false);
     }
     load();

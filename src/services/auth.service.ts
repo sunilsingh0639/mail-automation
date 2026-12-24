@@ -1,89 +1,86 @@
 import type { GmailUser } from '../types';
-
-const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string;
-const SCOPES = 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email';
-
-let tokenClient: google.accounts.oauth2.TokenClient | null = null;
-let currentToken: string | null = null;
-let tokenExpiry: number | null = null;
-
-declare global {
-  interface Window {
-    google: typeof google;
-  }
-}
-
-function waitForGsi(): Promise<void> {
-  return new Promise((resolve) => {
-    if (window.google?.accounts?.oauth2) { resolve(); return; }
-    const interval = setInterval(() => {
-      if (window.google?.accounts?.oauth2) { clearInterval(interval); resolve(); }
-    }, 100);
-    setTimeout(() => { clearInterval(interval); resolve(); }, 10000);
-  });
-}
+import { gmailService } from './gmail.service';
+import { apiService } from './api.service';
 
 export const authService = {
-  async init(): Promise<void> {
-    await waitForGsi();
-    if (!CLIENT_ID) throw new Error('VITE_GOOGLE_CLIENT_ID is not configured');
-  },
-
+  async init(): Promise<void> {},
   async signIn(): Promise<GmailUser> {
-    await waitForGsi();
-    if (!CLIENT_ID) throw new Error('Google Client ID not configured. Please set VITE_GOOGLE_CLIENT_ID in your .env file.');
+    const popup = window.open(
+      'about:blank',
+      'careerMailerGoogleAuth',
+      'popup=yes,width=520,height=680'
+    );
+    if (!popup) throw new Error('Google sign-in popup was blocked. Allow popups and try again.');
 
-    return new Promise((resolve, reject) => {
-      tokenClient = window.google.accounts.oauth2.initTokenClient({
-        client_id: CLIENT_ID,
-        scope: SCOPES,
-        callback: async (response) => {
-          if (response.error) { reject(new Error(response.error)); return; }
-          currentToken = response.access_token;
-          tokenExpiry = Date.now() + (response.expires_in as number) * 1000;
-          try {
-            const userInfo = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-              headers: { Authorization: `Bearer ${currentToken}` },
-            }).then(r => r.json());
-            resolve({
-              email: userInfo.email,
-              name: userInfo.name,
-              picture: userInfo.picture,
-              accessToken: currentToken!,
-            });
-          } catch (e) { reject(e); }
-        },
-      });
-      tokenClient.requestAccessToken({ prompt: 'consent' });
-    });
-  },
+    return new Promise<GmailUser>((resolve, reject) => {
+      let settled = false;
+      const backendOrigin = new URL(apiService.API_BASE_URL).origin;
 
-  async getValidToken(): Promise<string> {
-    if (currentToken && tokenExpiry && Date.now() < tokenExpiry - 60000) return currentToken;
-    return new Promise((resolve, reject) => {
-      if (!tokenClient) { reject(new Error('Not authenticated')); return; }
-      tokenClient.requestAccessToken({ prompt: '' });
-      const originalCallback = (tokenClient as any).callback;
-      (tokenClient as any).callback = (response: google.accounts.oauth2.TokenResponse) => {
-        if (response.error) { reject(new Error(response.error)); return; }
-        currentToken = response.access_token;
-        tokenExpiry = Date.now() + (response.expires_in as number) * 1000;
-        resolve(currentToken);
-        (tokenClient as any).callback = originalCallback;
+      const finish = (error?: Error, user?: GmailUser) => {
+        if (settled) return;
+        settled = true;
+        window.removeEventListener('message', handleMessage);
+        window.clearInterval(closeWatcher);
+        window.clearTimeout(timeout);
+        if (error) reject(error);
+        else if (user) resolve(user);
+        else reject(new Error('Google sign-in did not return an account.'));
       };
+
+      const handleMessage = (event: MessageEvent) => {
+        if (
+          event.origin !== backendOrigin ||
+          event.source !== popup ||
+          event.data?.type !== 'careermailer-google-oauth'
+        ) return;
+
+        if (!event.data.success) {
+          finish(new Error(event.data.message || 'Google authorization failed.'));
+          return;
+        }
+
+        gmailService.account()
+          .then(response => {
+            const account = response.data;
+            if (!account?.connected || !account.email) {
+              finish(new Error('Google account connection could not be verified.'));
+              return;
+            }
+            finish(undefined, {
+              email: account.email,
+              name: account.email,
+              picture: '',
+              accessToken: '',
+            });
+          })
+          .catch(error => finish(error instanceof Error ? error : new Error('Unable to verify the Google account.')));
+      };
+
+      const closeWatcher = window.setInterval(() => {
+        if (popup.closed) finish(new Error('Google sign-in popup was closed before authorization completed.'));
+      }, 400);
+      const timeout = window.setTimeout(() => {
+        popup.close();
+        finish(new Error('Google sign-in timed out. Please try again.'));
+      }, 5 * 60 * 1000);
+
+      window.addEventListener('message', handleMessage);
+      gmailService.authUrl()
+        .then(response => {
+          if (!response?.data?.url) throw new Error('The backend did not return a Google authorization URL.');
+          popup.location.href = response.data.url;
+        })
+        .catch(error => {
+          popup.close();
+          finish(error instanceof Error ? error : new Error('Unable to start Google sign-in.'));
+        });
     });
   },
-
-  signOut(): void {
-    if (currentToken) {
-      window.google?.accounts?.oauth2?.revoke(currentToken, () => {});
-    }
-    currentToken = null;
-    tokenExpiry = null;
-    tokenClient = null;
+  async getValidToken(): Promise<string> {
+    throw new Error('Google access tokens are managed securely by the backend');
   },
-
+  signOut(): void {},
   isTokenValid(): boolean {
-    return !!(currentToken && tokenExpiry && Date.now() < tokenExpiry - 60000);
+    return false;
   },
 };

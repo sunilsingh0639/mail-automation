@@ -77,6 +77,7 @@ export const emailQueueService = {
           to: recipient.email,
           from: senderEmail,
           subject: template.subject,
+          bodyText: template.bodyText,
           bodyHtml: template.bodyHtml,
           resumeBlob: resume.fileBlob,
           resumeFileName: resume.fileName,

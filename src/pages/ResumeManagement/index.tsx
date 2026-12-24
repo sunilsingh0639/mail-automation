@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Upload, FileText, Download, Trash2, Eye, RefreshCw, CheckCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { resumeRepository } from '../../database/resume.repository';
+import { resumeService } from '../../services/resume.service';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
@@ -27,16 +27,22 @@ export default function ResumeManagement() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    resumeRepository.getActive().then(r => setResume(r || null));
+    resumeService.list().then(response => {
+      const r = response.data?.find((item: any) => item.isDefault) || response.data?.[0];
+      setResume(r ? {
+        id: r.id, fileName: r.originalFileName, fileType: r.contentType, fileSize: r.fileSize,
+        fileBlob: new Blob(), version: r.version, isActive: r.isActive,
+        uploadedAt: new Date(r.uploadedAt), updatedAt: new Date(r.updatedDate),
+      } : null);
+    }).catch(() => setResume(null));
   }, []);
 
   useEffect(() => {
-    if (resume?.fileBlob && resume.fileType === 'application/pdf') {
-      const url = URL.createObjectURL(resume.fileBlob);
-      setPreviewUrl(url);
-      return () => URL.revokeObjectURL(url);
+    if (resume?.id && resume.fileType === 'application/pdf') {
+      setPreviewUrl(resumeService.downloadUrl(resume.id));
+    } else {
+      setPreviewUrl(null);
     }
-    setPreviewUrl(null);
   }, [resume]);
 
   const handleFile = async (file: File) => {
@@ -50,13 +56,15 @@ export default function ResumeManagement() {
     }
     setUploading(true);
     try {
-      const saved = await resumeRepository.save({
-        fileName: file.name,
-        fileType: file.type,
-        fileSize: file.size,
-        fileBlob: file,
+      const response = resume?.id
+        ? await resumeService.replace(resume.id, file)
+        : await resumeService.upload(file);
+      const r = response.data;
+      setResume({
+        id: r.id, fileName: r.originalFileName, fileType: r.contentType, fileSize: r.fileSize,
+        fileBlob: file, version: r.version, isActive: r.isActive,
+        uploadedAt: new Date(r.uploadedAt), updatedAt: new Date(r.updatedDate),
       });
-      setResume(saved);
       toast.success('Resume uploaded successfully!');
     } catch {
       toast.error('Failed to upload resume');
@@ -74,20 +82,19 @@ export default function ResumeManagement() {
 
   const handleDelete = async () => {
     if (!resume?.id) return;
-    await resumeRepository.delete(resume.id);
+    await resumeService.delete(resume.id);
     setResume(null);
     setConfirmDelete(false);
     toast.success('Resume deleted');
   };
 
   const handleDownload = () => {
-    if (!resume?.fileBlob) return;
-    const url = URL.createObjectURL(resume.fileBlob);
+    if (!resume?.id) return;
+    const url = resumeService.downloadUrl(resume.id);
     const a = document.createElement('a');
     a.href = url;
     a.download = resume.fileName;
     a.click();
-    URL.revokeObjectURL(url);
   };
 
   return (

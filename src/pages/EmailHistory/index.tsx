@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Search, Download, Trash2, RefreshCw, ChevronLeft, ChevronRight, Info } from 'lucide-react';
-import * as XLSX from 'xlsx';
 import toast from 'react-hot-toast';
-import { historyRepository } from '../../database/history.repository';
+import { emailHistoryService } from '../../services/email-history.service';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { StatusBadge } from '../../components/common/Badge';
@@ -22,8 +21,14 @@ export default function EmailHistoryPage() {
   const [selected, setSelected] = useState<EmailHistory | null>(null);
 
   const load = async () => {
-    const all = await historyRepository.getAll();
-    setHistory(all);
+    const response = await emailHistoryService.list(page, PAGE_SIZE, search, statusFilter);
+    setHistory((response.data || []).map((h: any) => ({
+      id: h.id, batchId: h.batchId, recipientEmail: h.recipientEmail, subject: h.subject, body: h.body || '',
+      resumeFileName: h.resumeFileName || '', resumeVersion: h.resumeVersion,
+      status: h.submissionStatus.toLowerCase(), gmailMessageId: h.gmailMessageId,
+      errorMessage: h.errorMessage, createdAt: new Date(h.createdDate),
+      sentAt: h.sentDate ? new Date(h.sentDate) : undefined,
+    })));
   };
 
   useEffect(() => { load(); }, []);
@@ -40,24 +45,12 @@ export default function EmailHistoryPage() {
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
 
   const exportToExcel = () => {
-    const data = filtered.map(h => ({
-      Email: h.recipientEmail,
-      Subject: h.subject,
-      Status: h.status,
-      'Resume File': h.resumeFileName,
-      'Gmail ID': h.gmailMessageId || '',
-      'Sent At': h.sentAt ? new Date(h.sentAt).toLocaleString() : '',
-      'Error': h.errorMessage || '',
-    }));
-    const ws = XLSX.utils.json_to_sheet(data);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Email History');
-    XLSX.writeFile(wb, `careermailer-history-${Date.now()}.xlsx`);
-    toast.success('History exported');
+    window.open(emailHistoryService.exportUrl(search, statusFilter), '_blank');
+    toast.success('History export started');
   };
 
   const handleClear = async () => {
-    await historyRepository.clearAll();
+    await Promise.all(history.filter(h => h.id).map(h => emailHistoryService.delete(h.id as number)));
     setHistory([]);
     setConfirmClear(false);
     toast.success('History cleared');

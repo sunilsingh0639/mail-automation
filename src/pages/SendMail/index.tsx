@@ -3,12 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Type, Image, FileSpreadsheet, Send, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { v4 as uuidv4 } from 'uuid';
 import { useAuth } from '../../context/AuthContext';
-import { templateRepository } from '../../database/template.repository';
-import { resumeRepository } from '../../database/resume.repository';
-import { historyRepository } from '../../database/history.repository';
-import { emailQueueService } from '../../services/emailQueue.service';
+import { mailTemplateService } from '../../services/mail-template.service';
+import { resumeService } from '../../services/resume.service';
+import { gmailService } from '../../services/gmail.service';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { OcrUploader } from '../../components/recipients/OcrUploader';
@@ -51,11 +49,21 @@ export default function SendMail() {
   const [progress, setProgress] = useState<SendingProgress | null>(null);
   const [isSending, setIsSending] = useState(false);
   const sendingRef = useRef(false);
+  const idempotencyKeyRef = useRef<{ key: string; payload: string } | null>(null);
 
   useEffect(() => {
-    Promise.all([templateRepository.getOrCreateDefault(), resumeRepository.getActive()]).then(([t, r]) => {
-      setTemplate(t);
-      setResume(r || null);
+    Promise.all([mailTemplateService.list(), resumeService.list()]).then(([templates, resumes]) => {
+      const t = templates.data?.find((item: any) => item.isDefault) || templates.data?.[0];
+      const r = resumes.data?.find((item: any) => item.isDefault) || resumes.data?.[0];
+      if (t) setTemplate({
+        id: t.id, subject: t.emailSubject, bodyHtml: t.emailBodyHtml, bodyText: t.emailBodyPlainText,
+        version: 1, createdAt: new Date(t.createdDate), updatedAt: new Date(t.updatedDate),
+      });
+      if (r) setResume({
+        id: r.id, fileName: r.originalFileName, fileType: r.contentType, fileSize: r.fileSize,
+        fileBlob: new Blob(), version: r.version, isActive: r.isActive,
+        uploadedAt: new Date(r.uploadedAt), updatedAt: new Date(r.updatedDate),
+      });
     });
   }, []);
 
@@ -87,15 +95,6 @@ export default function SendMail() {
     const selected = recipients.filter(r => r.isSelected && r.isValid);
     if (!selected.length) { toast.error('Please select at least one valid recipient'); return; }
 
-    // Check for previously sent
-    const allHistory = await historyRepository.getAll();
-    const sentEmails = new Set(allHistory.filter(h => h.status === 'sent').map(h => h.recipientEmail.toLowerCase()));
-    const prevSent = selected.filter(r => sentEmails.has(r.email.toLowerCase()));
-    if (prevSent.length > 0) {
-      const confirmed = window.confirm(`${prevSent.length} recipient(s) have already received an email. Continue anyway?`);
-      if (!confirmed) return;
-    }
-
     setShowPreview(true);
   };
 
@@ -107,18 +106,40 @@ export default function SendMail() {
     sendingRef.current = true;
     setIsSending(true);
 
-    const batchId = uuidv4();
     setProgress({ total: selected.length, sent: 0, failed: 0, remaining: selected.length, status: 'running', percentage: 0 });
 
     try {
-      await emailQueueService.sendBatch({
-        batchId,
-        recipients: selected,
-        template,
-        resume,
-        senderEmail: user.email,
-        onProgress: (p) => setProgress({ ...p }),
+      const payload = {
+        recipients: selected.map(r => r.email),
+        templateId: template.id,
+        resumeId: resume.id,
+        subject: template.subject,
+        bodyHtml: template.bodyHtml,
+        bodyText: template.bodyText,
+      };
+      const serializedPayload = JSON.stringify(payload);
+      const idempotencyKey = idempotencyKeyRef.current?.payload === serializedPayload
+        ? idempotencyKeyRef.current.key
+        : crypto.randomUUID();
+      idempotencyKeyRef.current = { key: idempotencyKey, payload: serializedPayload };
+      const response = selected.length === 1
+        ? await gmailService.send(payload, idempotencyKey)
+        : await gmailService.sendBatch(payload, idempotencyKey);
+      idempotencyKeyRef.current = null;
+      const result = response.data;
+      setProgress({
+        total: result.totalRecipients,
+        sent: result.sentCount,
+        failed: result.failedCount + result.unknownCount,
+        remaining: result.pendingCount,
+        status: result.pendingCount > 0 ? 'cancelled' : 'completed',
+        percentage: Math.round(((result.sentCount + result.failedCount + result.unknownCount) / result.totalRecipients) * 100),
       });
+      if (result.unknownCount > 0) toast.error('Some submission outcomes are unknown. Check Email History before retrying.');
+      else if (result.failedCount > 0 || result.pendingCount > 0) toast.error('Some emails failed or remain pending. Check Email History.');
+      else toast.success('Email submission completed');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Email submission failed. Retry with the same request.');
     } finally {
       sendingRef.current = false;
       setIsSending(false);
@@ -163,9 +184,9 @@ export default function SendMail() {
       {progress && (
         <SendingProgressPanel
           progress={progress}
-          onPause={() => { emailQueueService.pause(); setProgress(p => p ? { ...p, status: 'paused' } : p); }}
-          onResume={() => { emailQueueService.resume(); setProgress(p => p ? { ...p, status: 'running' } : p); }}
-          onCancel={() => emailQueueService.cancel()}
+          onPause={() => setProgress(p => p ? { ...p, status: 'paused' } : p)}
+          onResume={() => setProgress(p => p ? { ...p, status: 'running' } : p)}
+          onCancel={() => setProgress(p => p ? { ...p, status: 'cancelled' } : p)}
         />
       )}
 

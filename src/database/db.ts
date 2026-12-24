@@ -17,6 +17,13 @@ class CareerMailerDB extends Dexie {
       emailBatches: '++id, batchId, status, createdAt',
       appSettings: '++id',
     });
+    this.version(2).stores({
+      mailTemplates: '++id, updatedAt',
+      resumes: '++id, uploadedAt',
+      emailHistory: '++id, batchId, recipientEmail, status, createdAt',
+      emailBatches: '++id, batchId, status, createdAt',
+      appSettings: '++id',
+    });
   }
 }
 

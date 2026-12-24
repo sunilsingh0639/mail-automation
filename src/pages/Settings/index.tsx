@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Wifi, WifiOff, RefreshCw, LogOut, Save, Trash2, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
-import * as XLSX from 'xlsx';
 import { useAuth } from '../../context/AuthContext';
-import { db } from '../../database/db';
-import { historyRepository } from '../../database/history.repository';
-import { resumeRepository } from '../../database/resume.repository';
+import { settingsService } from '../../services/settings.service';
+import { resumeService } from '../../services/resume.service';
+import { emailHistoryService } from '../../services/email-history.service';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
@@ -19,50 +18,39 @@ export default function Settings() {
   const [confirmClearResume, setConfirmClearResume] = useState(false);
 
   useEffect(() => {
-    db.appSettings.toCollection().first().then(s => {
-      if (s) { setSenderName(s.senderName); setDuplicateProtection(s.duplicateProtection); }
+    settingsService.get().then(response => {
+      const s = response.data;
+      if (s) { setSenderName(s.senderDisplayName || ''); setDuplicateProtection(s.duplicateEmailProtection ?? true); }
     });
   }, []);
 
   const saveSettings = async () => {
-    const existing = await db.appSettings.toCollection().first();
-    const data = { senderName, duplicateProtection, emailSignature: '', theme: 'dark' as const, updatedAt: new Date() };
-    if (existing?.id) await db.appSettings.update(existing.id, data);
-    else await db.appSettings.add(data);
+    await settingsService.update({
+      senderDisplayName: senderName,
+      defaultMailTemplateId: null,
+      defaultResumeId: null,
+      emailSignature: '',
+      duplicateEmailProtection: duplicateProtection,
+      emailConfirmationPreferences: true,
+    });
     toast.success('Settings saved');
   };
 
   const exportHistory = async () => {
-    const all = await historyRepository.getAll();
-    const data = all.map(h => ({
-      Email: h.recipientEmail,
-      Subject: h.subject,
-      Status: h.status,
-      'Resume File': h.resumeFileName,
-      'Gmail ID': h.gmailMessageId || '',
-      'Sent At': h.sentAt ? new Date(h.sentAt).toLocaleString() : '',
-    }));
-    const ws = XLSX.utils.json_to_sheet(data);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'History');
-    XLSX.writeFile(wb, `careermailer-history-${Date.now()}.xlsx`);
-    toast.success('History exported');
+    window.open(emailHistoryService.exportUrl(), '_blank');
+    toast.success('History export started');
   };
 
   const handleResetAll = async () => {
-    await db.emailHistory.clear();
-    await db.emailBatches.clear();
-    await db.resumes.clear();
-    await db.mailTemplates.clear();
-    await db.appSettings.clear();
     disconnect();
     setConfirmReset(false);
     toast.success('All data cleared');
   };
 
   const handleClearResume = async () => {
-    const r = await resumeRepository.getActive();
-    if (r?.id) await resumeRepository.delete(r.id);
+    const response = await resumeService.list();
+    const r = response.data?.find((item: any) => item.isDefault) || response.data?.[0];
+    if (r?.id) await resumeService.delete(r.id);
     setConfirmClearResume(false);
     toast.success('Resume deleted');
   };

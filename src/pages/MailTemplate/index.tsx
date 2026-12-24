@@ -9,7 +9,7 @@ import Color from '@tiptap/extension-color';
 import { Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Eye, Save, RotateCcw, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import DOMPurify from 'dompurify';
-import { templateRepository } from '../../database/template.repository';
+import { mailTemplateService } from '../../services/mail-template.service';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
@@ -51,10 +51,16 @@ export default function MailTemplatePage() {
   });
 
   useEffect(() => {
-    templateRepository.getOrCreateDefault().then(t => {
-      setTemplate(t);
-      setSubject(t.subject);
-      editor?.commands.setContent(t.bodyHtml);
+    mailTemplateService.list().then(response => {
+      const t = response.data?.find((item: any) => item.isDefault) || response.data?.[0];
+      if (t) {
+        setTemplate({
+          id: t.id, subject: t.emailSubject, bodyHtml: t.emailBodyHtml, bodyText: t.emailBodyPlainText,
+          version: 1, createdAt: new Date(t.createdDate), updatedAt: new Date(t.updatedDate),
+        });
+        setSubject(t.emailSubject);
+        editor?.commands.setContent(t.emailBodyHtml);
+      }
     });
   }, [editor]);
 
@@ -66,8 +72,23 @@ export default function MailTemplatePage() {
     try {
       const bodyHtml = DOMPurify.sanitize(editor.getHTML());
       const bodyText = editor.getText();
-      const saved = await templateRepository.save({ subject: subject.trim(), bodyHtml, bodyText });
-      setTemplate(saved);
+      let response;
+      if (template?.id) {
+        response = await mailTemplateService.update(template.id, {
+          templateName: template.subject || 'Career Application',
+          emailSubject: subject.trim(), emailBodyHtml: bodyHtml, emailBodyPlainText: bodyText, isDefault: true,
+        });
+      } else {
+        response = await mailTemplateService.create({
+          templateName: 'Career Application',
+          emailSubject: subject.trim(), emailBodyHtml: bodyHtml, emailBodyPlainText: bodyText, isDefault: true,
+        });
+      }
+      const t = response.data;
+      setTemplate({
+        id: t.id, subject: t.emailSubject, bodyHtml: t.emailBodyHtml, bodyText: t.emailBodyPlainText,
+        version: 1, createdAt: new Date(t.createdDate), updatedAt: new Date(t.updatedDate),
+      });
       toast.success('Template saved successfully!');
     } catch {
       toast.error('Failed to save template');

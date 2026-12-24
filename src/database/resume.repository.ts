@@ -3,11 +3,11 @@ import type { Resume } from '../types';
 
 export const resumeRepository = {
   async getActive(): Promise<Resume | undefined> {
-    return db.resumes.where('isActive').equals(1).first();
+    return db.resumes.toCollection().filter(resume => resume.isActive).first();
   },
 
   async save(data: Omit<Resume, 'id' | 'version' | 'isActive' | 'uploadedAt' | 'updatedAt'>): Promise<Resume> {
-    await db.resumes.where('isActive').equals(1).modify({ isActive: false });
+    await db.resumes.toCollection().filter(resume => resume.isActive).modify({ isActive: false });
     const now = new Date();
     const resume: Omit<Resume, 'id'> = { ...data, version: 1, isActive: true, uploadedAt: now, updatedAt: now };
     const id = await db.resumes.add(resume as Resume);
