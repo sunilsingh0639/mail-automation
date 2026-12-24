@@ -1,50 +1,56 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import type { GmailUser } from '../types';
-import { authService } from '../services/auth.service';
-import { gmailService } from '../services/gmail.service';
-import toast from 'react-hot-toast';
+import { authService, type AppUser } from '../services/auth.service';
 
 interface AuthContextType {
-  user: GmailUser | null;
-  isConnecting: boolean;
-  connect: () => Promise<void>;
-  disconnect: () => void;
-  isTokenValid: () => boolean;
+  user: AppUser | null;
+  senderEmail: string | null;
+  isLoading: boolean;
+  sessionError: string | null;
+  signIn: (email: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<GmailUser | null>(null);
-  const [isConnecting, setIsConnecting] = useState(false);
+  const [user, setUser] = useState<AppUser | null>(null);
+  const [senderEmail, setSenderEmail] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [sessionError, setSessionError] = useState<string | null>(null);
 
   useEffect(() => {
-    gmailService.account().then((response: any) => {
-      const account = response.data;
-      if (account?.connected) setUser({ email: account.email, name: account.email, picture: '', accessToken: '' });
-    }).catch(() => {});
+    let active = true;
+    authService.session()
+      .then(response => {
+        if (!active) return;
+        setUser(response.data.authenticated ? response.data.user : null);
+        setSenderEmail(response.data.senderEmail);
+      })
+      .catch(error => {
+        if (!active) return;
+        setSessionError(error instanceof Error ? error.message : 'Unable to verify your application session.');
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => { active = false; };
   }, []);
 
-  const connect = useCallback(async () => {
-    setIsConnecting(true);
-    try {
-      const gmailUser = await authService.signIn();
-      setUser(gmailUser);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Unable to connect Gmail.');
-    } finally {
-      setIsConnecting(false);
-    }
+  const signIn = useCallback(async (email: string, password: string) => {
+    const response = await authService.signIn(email, password);
+    setUser(response.data.user);
+    setSenderEmail(response.data.senderEmail);
+    setSessionError(null);
   }, []);
 
-  const disconnect = useCallback(() => {
-    gmailService.disconnect().catch(() => {});
-    authService.signOut();
+  const signOut = useCallback(async () => {
+    await authService.signOut();
     setUser(null);
+    setSenderEmail(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isConnecting, connect, disconnect, isTokenValid: authService.isTokenValid }}>
+    <AuthContext.Provider value={{ user, senderEmail, isLoading, sessionError, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

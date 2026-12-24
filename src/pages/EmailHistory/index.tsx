@@ -25,7 +25,7 @@ export default function EmailHistoryPage() {
     setHistory((response.data || []).map((h: any) => ({
       id: h.id, batchId: h.batchId, recipientEmail: h.recipientEmail, subject: h.subject, body: h.body || '',
       resumeFileName: h.resumeFileName || '', resumeVersion: h.resumeVersion,
-      status: h.submissionStatus.toLowerCase(), gmailMessageId: h.gmailMessageId,
+      status: h.submissionStatus.toLowerCase(), messageId: h.messageId,
       errorMessage: h.errorMessage, createdAt: new Date(h.createdDate),
       sentAt: h.sentDate ? new Date(h.sentDate) : undefined,
     })));
@@ -95,7 +95,7 @@ export default function EmailHistoryPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-[rgba(148,163,184,0.1)]">
-                    {['Recipient', 'Subject', 'Resume', 'Date', 'Status', 'Gmail ID', 'Actions'].map(h => (
+                    {['Recipient', 'Subject', 'Resume', 'Date', 'Status', 'SMTP Message ID', 'Actions'].map(h => (
                       <th key={h} className="text-left py-2.5 px-3 text-xs font-medium text-[#A5B3CC]">{h}</th>
                     ))}
                   </tr>
@@ -108,7 +108,7 @@ export default function EmailHistoryPage() {
                       <td className="py-2.5 px-3 text-[#A5B3CC] max-w-[120px] truncate">{item.resumeFileName}</td>
                       <td className="py-2.5 px-3 text-[#A5B3CC] whitespace-nowrap">{new Date(item.createdAt).toLocaleDateString()}</td>
                       <td className="py-2.5 px-3"><StatusBadge status={item.status} /></td>
-                      <td className="py-2.5 px-3 text-[#A5B3CC] font-mono text-xs max-w-[100px] truncate">{item.gmailMessageId || '—'}</td>
+                      <td className="py-2.5 px-3 text-[#A5B3CC] font-mono text-xs max-w-[100px] truncate">{item.messageId || '—'}</td>
                       <td className="py-2.5 px-3">
                         <button onClick={() => setSelected(item)} className="p-1.5 text-[#A5B3CC] hover:text-[#2878ED] transition-colors">
                           <Info size={14} />
@@ -150,7 +150,7 @@ export default function EmailHistoryPage() {
                 ['Subject', selected.subject],
                 ['Status', selected.status],
                 ['Resume', `${selected.resumeFileName} (v${selected.resumeVersion})`],
-                ['Gmail ID', selected.gmailMessageId || 'N/A'],
+                ['SMTP Message ID', selected.messageId || 'N/A'],
                 ['Created', new Date(selected.createdAt).toLocaleString()],
                 ['Sent At', selected.sentAt ? new Date(selected.sentAt).toLocaleString() : 'N/A'],
                 ['Error', selected.errorMessage || 'None'],

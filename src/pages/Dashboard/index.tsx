@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Send, CheckCircle, Clock, XCircle, Users, Wifi, Plus, FileText, Mail, Image } from 'lucide-react';
+import { Send, CheckCircle, Clock, XCircle, Users, Plus, FileText, Mail, Image } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { dashboardService } from '../../services/dashboard.service';
 import { resumeService } from '../../services/resume.service';
@@ -64,7 +64,7 @@ function buildChartData(history: EmailHistory[]) {
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { senderEmail } = useAuth();
   const [stats, setStats] = useState<Stats>({ total: 0, sent: 0, failed: 0, pending: 0, unique: 0 });
   const [recent, setRecent] = useState<EmailHistory[]>([]);
   const [resume, setResume] = useState<Resume | null>(null);
@@ -92,7 +92,7 @@ export default function Dashboard() {
       setRecent((recentResponse.data || []).map((h: any) => ({
         id: h.id, batchId: h.batchId, recipientEmail: h.recipientEmail, subject: h.subject, body: h.body,
         resumeFileName: h.resumeFileName || '', resumeVersion: h.resumeVersion, status: h.submissionStatus.toLowerCase(),
-        gmailMessageId: h.gmailMessageId, createdAt: new Date(h.createdDate), sentAt: h.sentDate ? new Date(h.sentDate) : undefined,
+        messageId: h.messageId, createdAt: new Date(h.createdDate), sentAt: h.sentDate ? new Date(h.sentDate) : undefined,
       })));
       setChartData((statistics.data.daily || []).map((d: any) => ({ date: d.date, sent: d.sent, failed: d.failed })));
       const r = resumes.data?.find((item: any) => item.isDefault) || resumes.data?.[0];
@@ -120,12 +120,12 @@ export default function Dashboard() {
         <StatCard label="Failed" value={stats.failed} icon={<XCircle size={18} className="text-[#EF4444]" />} color="bg-[#EF4444]/10" loading={loading} />
         <StatCard label="Unique Recipients" value={stats.unique} icon={<Users size={18} className="text-[#10B9D4]" />} color="bg-[#10B9D4]/10" loading={loading} />
         <Card className="p-5">
-          <p className="text-sm text-[#A5B3CC] mb-1">Gmail Status</p>
+          <p className="text-sm text-[#A5B3CC] mb-1">SMTP Sender</p>
           <div className="flex items-center gap-2 mt-2">
-            <div className={`w-2.5 h-2.5 rounded-full ${user ? 'bg-[#22C55E] shadow-[0_0_8px_#22C55E]' : 'bg-[#EF4444]'}`} />
-            <span className="text-sm font-medium text-[#F1F5FF]">{user ? 'Connected' : 'Disconnected'}</span>
+            <div className={`w-2.5 h-2.5 rounded-full ${senderEmail ? 'bg-[#22C55E] shadow-[0_0_8px_#22C55E]' : 'bg-[#EF4444]'}`} />
+            <span className="text-sm font-medium text-[#F1F5FF]">{senderEmail ? 'Configured' : 'Not configured'}</span>
           </div>
-          {user && <p className="text-xs text-[#A5B3CC] mt-1 truncate">{user.email}</p>}
+          {senderEmail && <p className="text-xs text-[#A5B3CC] mt-1 truncate">{senderEmail}</p>}
         </Card>
       </div>
 

@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { mailTemplateService } from '../../services/mail-template.service';
 import { resumeService } from '../../services/resume.service';
-import { gmailService } from '../../services/gmail.service';
+import { mailService } from '../../services/mail.service';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { OcrUploader } from '../../components/recipients/OcrUploader';
@@ -39,7 +39,7 @@ type TabId = 'manual' | 'ocr' | 'excel';
 
 export default function SendMail() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { senderEmail } = useAuth();
   const [tab, setTab] = useState<TabId>('manual');
   const [manualText, setManualText] = useState('');
   const [recipients, setRecipients] = useState<Recipient[]>([]);
@@ -54,7 +54,8 @@ export default function SendMail() {
   useEffect(() => {
     Promise.all([mailTemplateService.list(), resumeService.list()]).then(([templates, resumes]) => {
       const t = templates.data?.find((item: any) => item.isDefault) || templates.data?.[0];
-      const r = resumes.data?.find((item: any) => item.isDefault) || resumes.data?.[0];
+      const r = resumes.data?.slice().sort((a: any, b: any) =>
+        new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime())[0];
       if (t) setTemplate({
         id: t.id, subject: t.emailSubject, bodyHtml: t.emailBodyHtml, bodyText: t.emailBodyPlainText,
         version: 1, createdAt: new Date(t.createdDate), updatedAt: new Date(t.updatedDate),
@@ -89,7 +90,7 @@ export default function SendMail() {
   };
 
   const handleSend = async () => {
-    if (!user) { toast.error('Please connect your Gmail account first'); return; }
+    if (!senderEmail) { toast.error('SMTP sender is not configured. Contact the application administrator.'); return; }
     if (!resume) { toast.error('Please upload a resume first'); navigate('/resume'); return; }
     if (!template) { toast.error('Please create an email template first'); navigate('/template'); return; }
     const selected = recipients.filter(r => r.isSelected && r.isValid);
@@ -100,7 +101,7 @@ export default function SendMail() {
 
   const startSending = async () => {
     setShowPreview(false);
-    if (!user || !resume || !template) return;
+    if (!senderEmail || !resume || !template) return;
     const selected = recipients.filter(r => r.isSelected && r.isValid);
     if (sendingRef.current) { toast.error('Sending already in progress'); return; }
     sendingRef.current = true;
@@ -123,8 +124,8 @@ export default function SendMail() {
         : crypto.randomUUID();
       idempotencyKeyRef.current = { key: idempotencyKey, payload: serializedPayload };
       const response = selected.length === 1
-        ? await gmailService.send(payload, idempotencyKey)
-        : await gmailService.sendBatch(payload, idempotencyKey);
+        ? await mailService.send(payload, idempotencyKey)
+        : await mailService.sendBatch(payload, idempotencyKey);
       idempotencyKeyRef.current = null;
       const result = response.data;
       setProgress({
@@ -160,7 +161,7 @@ export default function SendMail() {
         <h2 className="text-xl font-bold text-[#F1F5FF]" style={{ fontFamily: 'Manrope, sans-serif' }}>Send Mail</h2>
         <Button
           icon={<Send size={16} />}
-          disabled={!selectedCount || isSending}
+          disabled={!selectedCount || isSending || !senderEmail}
           loading={isSending}
           onClick={handleSend}
         >
@@ -169,9 +170,9 @@ export default function SendMail() {
       </div>
 
       {/* Warnings */}
-      {!user && (
+      {!senderEmail && (
         <div className="flex items-center gap-3 p-4 bg-[#EF4444]/10 border border-[#EF4444]/20 rounded-xl text-sm text-[#EF4444]">
-          <AlertCircle size={16} /> Gmail not connected. <button className="underline" onClick={() => navigate('/settings')}>Connect now</button>
+          <AlertCircle size={16} /> SMTP sender is not configured. Ask the application administrator to set it up.
         </div>
       )}
       {!resume && (
@@ -237,13 +238,13 @@ export default function SendMail() {
       )}
 
       {/* Preview dialog */}
-      {showPreview && template && resume && user && (
+      {showPreview && template && resume && senderEmail && (
         <EmailPreviewDialog
           open={showPreview}
           template={template}
           resume={resume}
           recipients={recipients}
-          senderEmail={user.email}
+          senderEmail={senderEmail}
           onConfirm={startSending}
           onCancel={() => setShowPreview(false)}
         />

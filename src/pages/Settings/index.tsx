@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Wifi, WifiOff, RefreshCw, LogOut, Save, Trash2, Download } from 'lucide-react';
+import { Mail, Save, Trash2, Download, LogOut } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { settingsService } from '../../services/settings.service';
@@ -11,7 +11,7 @@ import { Input } from '../../components/common/Input';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 
 export default function Settings() {
-  const { user, isConnecting, connect, disconnect } = useAuth();
+  const { senderEmail, signOut } = useAuth();
   const [senderName, setSenderName] = useState('');
   const [duplicateProtection, setDuplicateProtection] = useState(true);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -42,9 +42,12 @@ export default function Settings() {
   };
 
   const handleResetAll = async () => {
-    disconnect();
-    setConfirmReset(false);
-    toast.success('All data cleared');
+    try {
+      await signOut();
+      setConfirmReset(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to sign out.');
+    }
   };
 
   const handleClearResume = async () => {
@@ -59,34 +62,23 @@ export default function Settings() {
     <div className="max-w-2xl mx-auto space-y-6">
       <h2 className="text-xl font-bold text-[#F1F5FF]" style={{ fontFamily: 'Manrope, sans-serif' }}>Settings</h2>
 
-      {/* Gmail Account */}
+      {/* SMTP sender */}
       <Card className="p-5">
-        <h3 className="font-semibold text-[#F1F5FF] mb-4">Gmail Account</h3>
-        {user ? (
-          <div className="space-y-4">
-            <div className="flex items-center gap-3 p-3 bg-[#0B1529] rounded-xl">
-              <img src={user.picture} alt={user.name} className="w-10 h-10 rounded-full ring-2 ring-[#22C55E]/40" />
-              <div>
-                <p className="font-medium text-[#F1F5FF]">{user.name}</p>
-                <p className="text-sm text-[#A5B3CC]">{user.email}</p>
-              </div>
-              <div className="ml-auto flex items-center gap-1.5">
-                <div className="w-2 h-2 rounded-full bg-[#22C55E] shadow-[0_0_6px_#22C55E]" />
-                <span className="text-xs text-[#22C55E]">Connected</span>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="secondary" size="sm" icon={<RefreshCw size={14} />} loading={isConnecting} onClick={connect}>Reauthorize</Button>
-              <Button variant="danger" size="sm" icon={<LogOut size={14} />} onClick={disconnect}>Disconnect</Button>
-            </div>
+        <h3 className="font-semibold text-[#F1F5FF] mb-4">SMTP Sender</h3>
+        <div className="flex items-center gap-3 rounded-xl bg-[#0B1529] p-3">
+          <Mail size={20} className="text-[#2878ED]" />
+          <div className="min-w-0">
+            <p className="text-xs text-[#A5B3CC]">Configured sender email</p>
+            <p className="truncate text-sm font-medium text-[#F1F5FF]">{senderEmail || 'Not configured on the backend'}</p>
           </div>
-        ) : (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-sm text-[#EF4444]">
-              <WifiOff size={16} /> Gmail not connected
-            </div>
-            <Button icon={<Wifi size={16} />} loading={isConnecting} onClick={connect}>Connect Gmail Account</Button>
-          </div>
+          <span className={`ml-auto flex-shrink-0 text-xs ${senderEmail ? 'text-[#22C55E]' : 'text-[#EF4444]'}`}>
+            {senderEmail ? 'Ready' : 'Not configured'}
+          </span>
+        </div>
+        {!senderEmail && (
+          <p className="mt-3 text-xs text-[#A5B3CC]">
+            Configure the sender address and Gmail App Password in backend User Secrets or environment variables. Credentials are never sent to this page.
+          </p>
         )}
       </Card>
 
@@ -118,12 +110,12 @@ export default function Settings() {
 
       {/* Data Management */}
       <Card className="p-5">
-        <h3 className="font-semibold text-[#F1F5FF] mb-4">Local Data Management</h3>
+        <h3 className="font-semibold text-[#F1F5FF] mb-4">Data Management</h3>
         <div className="space-y-3">
           <div className="flex items-center justify-between p-3 bg-[#0B1529] rounded-xl">
             <div>
               <p className="text-sm font-medium text-[#F1F5FF]">Export Email History</p>
-              <p className="text-xs text-[#A5B3CC]">Download all history as Excel file</p>
+              <p className="text-xs text-[#A5B3CC]">Download email history as a CSV file</p>
             </div>
             <Button variant="secondary" size="sm" icon={<Download size={14} />} onClick={exportHistory}>Export</Button>
           </div>
@@ -136,22 +128,19 @@ export default function Settings() {
           </div>
           <div className="flex items-center justify-between p-3 bg-[#EF4444]/5 border border-[#EF4444]/20 rounded-xl">
             <div>
-              <p className="text-sm font-medium text-[#EF4444]">Reset All Application Data</p>
-              <p className="text-xs text-[#A5B3CC]">Clears all templates, resumes, history, and settings</p>
+              <p className="text-sm font-medium text-[#EF4444]">Sign out</p>
+              <p className="text-xs text-[#A5B3CC]">End this application session</p>
             </div>
-            <Button variant="danger" size="sm" icon={<Trash2 size={14} />} onClick={() => setConfirmReset(true)}>Reset</Button>
+            <Button variant="danger" size="sm" icon={<LogOut size={14} />} onClick={() => setConfirmReset(true)}>Sign out</Button>
           </div>
         </div>
-        <p className="text-xs text-[#A5B3CC] mt-3">
-          ⚠️ Clearing browser data or storage may also remove locally saved templates, resumes, and email history.
-        </p>
       </Card>
 
       <ConfirmDialog
         open={confirmReset}
-        title="Reset All Data"
-        message="This will permanently delete all templates, resumes, email history, and settings. This action cannot be undone."
-        confirmLabel="Reset Everything"
+        title="Sign out"
+        message="This will end your current application session."
+        confirmLabel="Sign out"
         onConfirm={handleResetAll}
         onCancel={() => setConfirmReset(false)}
       />

@@ -1,128 +1,58 @@
-# CareerMailer – Resume Email Automation
+# CareerMailer
 
-A production-quality, fully functional Resume Email Automation application built with React.js (no backend).
+CareerMailer is a React application backed by the .NET Mail Automation API. Application pages and email sending require an authenticated application session. The API sends each message through Gmail SMTP; SMTP credentials remain on the backend.
 
 ## Features
 
-- **Gmail OAuth 2.0** – Connect your Gmail account and send emails directly
-- **Resume Management** – Upload, preview, and manage PDF/DOC/DOCX resumes (stored in IndexedDB)
-- **Mail Template Editor** – Rich text editor (TipTap) with live preview
-- **Send Mail** – Manual entry, Image OCR (Tesseract.js), and Excel/CSV import
-- **Email History** – Full history with status tracking, search, filter, export
-- **Dashboard** – Live stats and charts from IndexedDB records
-- **Settings** – Gmail management, app preferences, data export/reset
+- Dashboard and email history from the backend database
+- Mail template editing and resume upload/update
+- Send to individual or sequentially processed recipients
+- HTML and plain-text message bodies with the latest uploaded resume attached
+- Recipient extraction from images (browser OCR) and Excel/CSV imports
+- SMTP sender status and application settings
 
-## Tech Stack
+## Frontend setup
 
-React 19 · Vite · TypeScript · Tailwind CSS v4 · Framer Motion · TipTap · Dexie.js (IndexedDB) · Tesseract.js · SheetJS · Recharts · React Hot Toast · Gmail REST API · Google Identity Services
+Install dependencies and configure the API URL:
 
----
-
-## Local Setup
-
-### 1. Clone and install
-
-```bash
-git clone <repo-url>
-cd email-automation
+```powershell
 npm install
+Copy-Item .env.example .env
 ```
 
-### 2. Configure environment
+Set `VITE_API_BASE_URL` in `.env` to the backend API URL. For local development, the default is `https://localhost:7273/api`.
 
-```bash
-cp .env.example .env
-```
+Run the frontend and create a production build:
 
-Edit `.env` and set your Google OAuth Client ID:
-
-```
-VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_id_here
-```
-
-### 3. Run development server
-
-```bash
+```powershell
 npm run dev
-```
-
-### 4. Production build
-
-```bash
 npm run build
-npm run preview
 ```
 
----
+## Backend setup
 
-## Google Cloud Console Setup
+Use the existing project at `D:\mail automation\mail-automation-api\mail-automation`. Configure the application login and Gmail SMTP credentials with .NET User Secrets from that directory:
 
-### Step 1 – Create a project
+```powershell
+dotnet user-secrets set "ApplicationAuth:Email" "your-application-login@example.com"
+dotnet user-secrets set "ApplicationAuth:Password" "<strong-unique-application-password>"
+dotnet user-secrets set "Smtp:SenderEmail" "your-gmail-address@gmail.com"
+dotnet user-secrets set "Smtp:AppPassword" "<gmail-app-password>"
+dotnet run
+```
 
-1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a new project named **CareerMailer**
+Use a unique application password for the app login. The Gmail App Password is a separate credential and must never be entered in the frontend. The backend reads the equivalent environment variables `ApplicationAuth__Email`, `ApplicationAuth__Password`, `Smtp__SenderEmail`, and `Smtp__AppPassword` when deploying outside development. Do not put these secrets in `appsettings.json`, source control, API responses, or chat.
 
-### Step 2 – Enable Gmail API
+SMTP uses `smtp.gmail.com:587` with STARTTLS and username/password authentication. Create a Gmail App Password for the configured sender account (Google requires 2-Step Verification). The SMTP sender address is returned as read-only configuration for the authenticated UI; the App Password is not returned. Keep the application login email aligned with the existing account email if you need to continue using that account's resumes, templates, settings, and history.
 
-1. Navigate to **APIs & Services → Library**
-2. Search for **Gmail API** and click **Enable**
+The backend uses the configured SQL Server connection string and applies EF Core migrations at startup. Set `Frontend:Origin` to the deployed frontend origin and use HTTPS so the secure, HTTP-only application cookie can be sent by the browser. Ensure the API's CORS origins match the frontend.
 
-### Step 3 – Configure OAuth Consent Screen
+## Sending and Gmail limits
 
-1. Go to **APIs & Services → OAuth consent screen**
-2. Select **External** user type
-3. Fill in App name: `CareerMailer`, support email, developer email
-4. Add scopes:
-   - `https://www.googleapis.com/auth/gmail.send`
-   - `https://www.googleapis.com/auth/userinfo.email`
-   - `https://www.googleapis.com/auth/userinfo.profile`
-5. Add test users (your Gmail address) while in testing mode
+Every recipient receives a separate message. Batch sends are processed sequentially with a one-second interval and are limited to 100 recipients per request; do not use bulk BCC, circumvent Gmail quotas, or send unsolicited mail. Send only to recipients who are authorized to receive the message, honor Gmail's sending limits and anti-spam policies, and check Email History before retrying an outcome marked unknown.
 
-### Step 4 – Create OAuth 2.0 Client ID
-
-1. Go to **APIs & Services → Credentials**
-2. Click **Create Credentials → OAuth client ID**
-3. Application type: **Web application**
-4. Add Authorized JavaScript origins:
-   - `http://localhost:5173` (development)
-   - `https://your-production-domain.com` (production)
-5. Copy the **Client ID** into your `.env` file
-
-### Step 5 – Production OAuth Verification
-
-For production use beyond test users, submit your app for Google OAuth verification via the consent screen settings.
-
----
+SMTP connection, authentication, recipient, and quota failures are recorded in Email History with sanitized messages. Application authentication and authorization protect the sending endpoints independently of Gmail SMTP authentication.
 
 ## Deployment
 
-### Vercel
-
-```bash
-npm install -g vercel
-vercel --prod
-```
-
-Set environment variable `VITE_GOOGLE_CLIENT_ID` in Vercel project settings.
-Add your Vercel domain to Google OAuth authorized origins.
-
-### Netlify
-
-```bash
-npm run build
-# Deploy the dist/ folder
-```
-
-Set `VITE_GOOGLE_CLIENT_ID` in Netlify environment variables.
-The `public/_redirects` file handles SPA routing automatically.
-
----
-
-## Important Notes
-
-- All data (resume, templates, history) is stored locally in IndexedDB via Dexie.js
-- Gmail access tokens are kept in memory only — never persisted to storage
-- OCR processing happens entirely in the browser via Tesseract.js
-- Excel/CSV parsing happens entirely in the browser via SheetJS
-- Emails are sent one-by-one via the Gmail REST API (no bulk BCC)
-- Clearing browser storage will remove all local data
+Build and deploy the frontend `dist/` output, set `VITE_API_BASE_URL` to the deployed backend API, and configure the backend secrets using the deployment platform's secret/environment-variable store. Do not expose SMTP credentials through `VITE_*` variables.

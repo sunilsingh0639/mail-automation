@@ -32,7 +32,7 @@ export interface EmailHistory {
   resumeFileName: string;
   resumeVersion: number;
   status: EmailStatus;
-  gmailMessageId?: string;
+  messageId?: string;
   errorMessage?: string;
   createdAt: Date;
   sentAt?: Date;
@@ -71,13 +71,6 @@ export interface Recipient {
   isSelected: boolean;
   validationError?: string;
   previouslySent?: boolean;
-}
-
-export interface GmailUser {
-  email: string;
-  name: string;
-  picture: string;
-  accessToken: string;
 }
 
 export interface SendingProgress {
