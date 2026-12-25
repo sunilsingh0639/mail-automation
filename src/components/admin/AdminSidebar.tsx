@@ -1,20 +1,25 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, Users, History, Activity, Settings, X,
-  ChevronLeft, ChevronRight, Send, Shield, LogOut
+  ChevronLeft, ChevronRight, Send, Shield, LogOut, Zap
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { jobAutomationService } from '../../services/job-automation.service';
 import toast from 'react-hot-toast';
 
-const NAV_ITEMS = [
+interface AdminNavItem { path: string; label: string; icon: React.ElementType; }
+
+const BASE_NAV_ITEMS: AdminNavItem[] = [
   { path: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/admin/users', label: 'User Management', icon: Users },
   { path: '/admin/email-history', label: 'All Email History', icon: History },
   { path: '/admin/activity-logs', label: 'Activity Logs', icon: Activity },
-  { path: '/admin/settings', label: 'Settings', icon: Settings },
 ];
+
+const JOB_AUTO_ITEM: AdminNavItem = { path: '/admin/job-automation', label: 'Job Automation', icon: Zap };
+const SETTINGS_ITEM: AdminNavItem = { path: '/admin/settings', label: 'Settings', icon: Settings };
 
 interface AdminSidebarProps {
   collapsed: boolean;
@@ -50,7 +55,7 @@ function Logo({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-function NavItem({ item, collapsed }: { item: typeof NAV_ITEMS[0]; collapsed: boolean }) {
+function NavItem({ item, collapsed }: { item: AdminNavItem; collapsed: boolean }) {
   const location = useLocation();
   const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
   const Icon = item.icon;
@@ -89,6 +94,17 @@ function NavItem({ item, collapsed }: { item: typeof NAV_ITEMS[0]; collapsed: bo
 
 export function AdminSidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile }: AdminSidebarProps) {
   const { signOut } = useAuth();
+  const [jobAutoEnabled, setJobAutoEnabled] = useState(false);
+
+  useEffect(() => {
+    jobAutomationService.getFeatureStatus()
+      .then(r => setJobAutoEnabled(r.enabled))
+      .catch(() => setJobAutoEnabled(false));
+  }, []);
+
+  const navItems = jobAutoEnabled
+    ? [...BASE_NAV_ITEMS, JOB_AUTO_ITEM, SETTINGS_ITEM]
+    : [...BASE_NAV_ITEMS, SETTINGS_ITEM];
 
   const handleSignOut = async () => {
     try { await signOut(); } catch { toast.error('Unable to sign out.'); }
@@ -98,7 +114,7 @@ export function AdminSidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseM
     <div className="flex flex-col h-full bg-[#0C172D]">
       <Logo collapsed={collapsed} />
       <nav className="flex-1 py-4 space-y-1 overflow-y-auto">
-        {NAV_ITEMS.map(item => (
+        {navItems.map(item => (
           <NavItem key={item.path} item={item} collapsed={collapsed} />
         ))}
       </nav>

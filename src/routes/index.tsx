@@ -1,7 +1,8 @@
 import React, { Suspense, lazy } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
 import { AdminLayout } from '../components/admin/AdminLayout';
+import { JobAutomationLayout } from '../components/job-automation/JobAutomationLayout';
 import { useAuth } from '../context/AuthContext';
 
 const Dashboard = lazy(() => import('../pages/Dashboard'));
@@ -19,6 +20,18 @@ const UserDetails = lazy(() => import('../pages/admin/UserDetails'));
 const AdminEmailHistory = lazy(() => import('../pages/admin/AdminEmailHistory'));
 const AdminActivityLogs = lazy(() => import('../pages/admin/AdminActivityLogs'));
 const AdminSettings = lazy(() => import('../pages/admin/AdminSettings'));
+const AdminJobAutomation = lazy(() => import('../pages/admin/AdminJobAutomation'));
+
+// Job Automation pages
+const AutomationDashboard = lazy(() => import('../pages/job-automation/AutomationDashboard'));
+const ConnectedAccounts = lazy(() => import('../pages/job-automation/ConnectedAccounts'));
+const JobPreferences = lazy(() => import('../pages/job-automation/JobPreferences'));
+const HiringPosts = lazy(() => import('../pages/job-automation/HiringPosts'));
+const DiscoveredJobs = lazy(() => import('../pages/job-automation/DiscoveredJobs'));
+const PendingApplications = lazy(() => import('../pages/job-automation/PendingApplications'));
+const ApplicationHistory = lazy(() => import('../pages/job-automation/ApplicationHistory'));
+const AutomationSettingsPage = lazy(() => import('../pages/job-automation/AutomationSettingsPage'));
+const AutomationLogs = lazy(() => import('../pages/job-automation/AutomationLogs'));
 
 function PageLoader() {
   return (
@@ -28,7 +41,7 @@ function PageLoader() {
   );
 }
 
-function wrap(Component: React.LazyExoticComponent<() => React.JSX.Element>) {
+function wrap(Component: React.LazyExoticComponent<React.ComponentType>) {
   return <Suspense fallback={<PageLoader />}><Component /></Suspense>;
 }
 
@@ -65,6 +78,12 @@ function RequireUser() {
   return <Outlet />;
 }
 
+/** Wrapper that renders JobAutomationLayout as a nested outlet */
+function JobAutomationShell() {
+  const navigate = useNavigate();
+  return <JobAutomationLayout onClose={() => navigate('/dashboard')} />;
+}
+
 export function AppRouter() {
   const { user, isLoading } = useAuth();
 
@@ -98,6 +117,22 @@ export function AppRouter() {
           <Route path="/send" element={wrap(SendMail)} />
           <Route path="/history" element={wrap(EmailHistory)} />
           <Route path="/settings" element={wrap(Settings)} />
+          {/* Job Automation — own sub-layout rendered inside AppLayout's <Outlet /> */}
+          <Route
+            path="/job-automation"
+            element={<JobAutomationShell />}
+          >
+            <Route path="dashboard" element={wrap(AutomationDashboard)} />
+            <Route path="connected-accounts" element={wrap(ConnectedAccounts)} />
+            <Route path="preferences" element={wrap(JobPreferences)} />
+            <Route path="hiring-posts" element={wrap(HiringPosts)} />
+            <Route path="discovered-jobs" element={wrap(DiscoveredJobs)} />
+            <Route path="pending-applications" element={wrap(PendingApplications)} />
+            <Route path="application-history" element={wrap(ApplicationHistory)} />
+            <Route path="settings" element={wrap(AutomationSettingsPage)} />
+            <Route path="logs" element={wrap(AutomationLogs)} />
+            <Route index element={<Navigate to="dashboard" replace />} />
+          </Route>
         </Route>
       </Route>
 
@@ -109,6 +144,7 @@ export function AppRouter() {
           <Route path="/admin/users/:id" element={wrap(UserDetails)} />
           <Route path="/admin/email-history" element={wrap(AdminEmailHistory)} />
           <Route path="/admin/activity-logs" element={wrap(AdminActivityLogs)} />
+          <Route path="/admin/job-automation" element={wrap(AdminJobAutomation)} />
           <Route path="/admin/settings" element={wrap(AdminSettings)} />
         </Route>
       </Route>
