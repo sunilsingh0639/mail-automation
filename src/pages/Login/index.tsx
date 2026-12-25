@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { LockKeyhole, Mail } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/common/Button';
@@ -7,7 +7,6 @@ import { Button } from '../../components/common/Button';
 export default function Login() {
   const { signIn, sessionError } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -18,9 +17,12 @@ export default function Login() {
     setError(null);
     setIsSubmitting(true);
     try {
-      await signIn(email, password);
-      const destination = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/';
-      navigate(destination, { replace: true });
+      const { role } = await signIn(email, password);
+      if (role === 'SuperAdmin') {
+        navigate('/admin/dashboard', { replace: true });
+      } else {
+        navigate('/dashboard', { replace: true });
+      }
     } catch (signInError) {
       setError(signInError instanceof Error ? signInError.message : 'Sign in failed.');
     } finally {

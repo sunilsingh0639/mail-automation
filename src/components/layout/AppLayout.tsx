@@ -9,13 +9,13 @@ import { useEffect } from 'react';
 export function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { smtpStatus, smtpWizardOpen, openSmtpWizard, closeSmtpWizard } = useAuth();
+  const { user, smtpStatus, smtpWizardOpen, openSmtpWizard, closeSmtpWizard } = useAuth();
 
   useEffect(() => {
-    if (smtpStatus && (!smtpStatus.isConfigured || smtpStatus.requiresReauthentication)) {
+    if (user?.role === 'User' && smtpStatus && (!smtpStatus.isConfigured || smtpStatus.requiresReauthentication)) {
       openSmtpWizard();
     }
-  }, [smtpStatus, openSmtpWizard]);
+  }, [user, smtpStatus, openSmtpWizard]);
 
   return (
     <div className="flex h-screen bg-[#0B1529] overflow-hidden">

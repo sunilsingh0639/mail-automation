@@ -12,7 +12,7 @@ interface AuthContextType {
   openSmtpWizard: () => void;
   closeSmtpWizard: () => void;
   refreshSmtpStatus: () => Promise<void>;
-  signIn: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<{ role: string }>;
   signOut: () => Promise<void>;
 }
 
@@ -36,9 +36,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     authService.session()
       .then(response => {
         if (!active) return;
-        setUser(response.data.authenticated ? response.data.user : null);
+        const sessionUser = response.data.authenticated ? response.data.user : null;
+        setUser(sessionUser);
         setSenderEmail(response.data.senderEmail);
-        if (response.data.authenticated) {
+        if (sessionUser?.role === 'User') {
           smtpService.status().then(statusResponse => {
             if (!active) return;
             setSmtpStatus(statusResponse.data);
@@ -57,16 +58,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     const response = await authService.signIn(email, password);
-    setUser(response.data.user);
+    const signedInUser = response.data.user!;
+    setUser(signedInUser);
     setSenderEmail(response.data.senderEmail);
-    try {
-      const statusResponse = await smtpService.status();
-      setSmtpStatus(statusResponse.data);
-      setSmtpWizardOpen(!statusResponse.data.isConfigured);
-    } catch {
-      setSmtpStatus(null);
+
+    if (signedInUser.role === 'User') {
+      try {
+        const statusResponse = await smtpService.status();
+        setSmtpStatus(statusResponse.data);
+        setSmtpWizardOpen(!statusResponse.data.isConfigured);
+      } catch {
+        setSmtpStatus(null);
+      }
     }
     setSessionError(null);
+    return { role: signedInUser.role };
   }, []);
 
   const signOut = useCallback(async () => {
