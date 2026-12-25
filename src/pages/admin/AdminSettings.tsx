@@ -28,10 +28,10 @@ export default function AdminSettings() {
   };
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="min-w-0 space-y-6 max-w-2xl">
       <h2 className="text-xl font-bold text-[#F1F5FF]">Admin Settings</h2>
 
-      <Card className="p-6">
+      <Card className="min-w-0 p-4 sm:p-6">
         <div className="flex items-center gap-3 mb-5">
           <div className="p-2 rounded-xl bg-[#2878ED]/10"><Shield size={18} className="text-[#2878ED]" /></div>
           <div>
@@ -55,7 +55,7 @@ export default function AdminSettings() {
         </div>
       </Card>
 
-      <Card className="p-6">
+      <Card className="min-w-0 p-4 sm:p-6">
         <div className="flex items-center gap-3 mb-5">
           <div className="p-2 rounded-xl bg-[#F59E0B]/10"><KeyRound size={18} className="text-[#F59E0B]" /></div>
           <div>

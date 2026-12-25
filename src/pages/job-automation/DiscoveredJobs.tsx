@@ -77,8 +77,8 @@ export default function DiscoveredJobsPage() {
             <div key={job.id} className="bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl p-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className="text-sm font-semibold text-[#F1F5FF]">{job.title}</h3>
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <h3 className="break-words text-sm font-semibold text-[#F1F5FF]">{job.title}</h3>
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                       job.matchScore >= 70 ? 'bg-green-500/20 text-green-400' :
                       job.matchScore >= 40 ? 'bg-yellow-500/20 text-yellow-400' :
@@ -92,7 +92,7 @@ export default function DiscoveredJobsPage() {
                     }`}>{job.status}</span>
                   </div>
                   <p className="text-xs text-[#A5B3CC]">{job.companyName}{job.location ? ` · ${job.location}` : ''}</p>
-                  {job.contactEmail && <p className="text-xs text-[#8899BB] mt-0.5">{job.contactEmail}</p>}
+                  {job.contactEmail && <p className="break-all text-xs text-[#8899BB] mt-0.5">{job.contactEmail}</p>}
                   {job.matchReasons.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {job.matchReasons.map((r, i) => (
@@ -101,28 +101,30 @@ export default function DiscoveredJobsPage() {
                     </div>
                   )}
                 </div>
-                <div className="flex items-center gap-1 flex-shrink-0">
+                <div className="flex flex-wrap items-center gap-1 sm:flex-shrink-0">
                   {job.sourceUrl && (
-                    <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer"
-                      className="p-1.5 rounded-lg text-[#8899BB] hover:text-[#F1F5FF] hover:bg-[#13223D] transition-colors">
+                    <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open source for ${job.title}`}
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-[#8899BB] hover:text-[#F1F5FF] hover:bg-[#13223D] transition-colors">
                       <ExternalLink size={13} />
                     </a>
                   )}
                   {job.status === 'Pending' && (
                     <>
-                      <button onClick={() => updateStatus(job.id, 'Approved')}
-                        className="p-1.5 rounded-lg text-green-400 hover:bg-green-500/10 transition-colors" title="Approve">
+                      <button aria-label={`Approve ${job.title}`} onClick={() => updateStatus(job.id, 'Approved')}
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-green-400 hover:bg-green-500/10 transition-colors"
+                        title="Approve">
                         <CheckCircle size={14} />
                       </button>
-                      <button onClick={() => updateStatus(job.id, 'Rejected')}
-                        className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/10 transition-colors" title="Reject">
+                      <button aria-label={`Reject ${job.title}`} onClick={() => updateStatus(job.id, 'Rejected')}
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-red-400 hover:bg-red-500/10 transition-colors"
+                        title="Reject">
                         <XCircle size={14} />
                       </button>
                     </>
                   )}
                   {job.status === 'Approved' && job.contactEmail && (
                     <button onClick={() => sendApplication(job)} disabled={sending === job.id}
-                      className="flex items-center gap-1 px-2.5 py-1.5 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-lg text-xs font-medium transition-colors">
+                      className="flex min-h-11 items-center gap-1 px-2.5 py-1.5 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-lg text-xs font-medium transition-colors">
                       <Send size={11} />{sending === job.id ? '...' : 'Apply'}
                     </button>
                   )}
@@ -134,13 +136,13 @@ export default function DiscoveredJobsPage() {
       )}
 
       {total > 20 && (
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <span className="text-xs text-[#8899BB]">Page {page} of {Math.ceil(total / 20)}</span>
           <div className="flex gap-2">
             <button disabled={page === 1} onClick={() => load(page - 1, filter)}
-              className="px-3 py-1 text-xs bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] text-[#A5B3CC] rounded-lg disabled:opacity-40">Prev</button>
+              className="min-h-11 min-w-11 px-3 py-1 text-xs bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] text-[#A5B3CC] rounded-lg disabled:opacity-40">Prev</button>
             <button disabled={page * 20 >= total} onClick={() => load(page + 1, filter)}
-              className="px-3 py-1 text-xs bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] text-[#A5B3CC] rounded-lg disabled:opacity-40">Next</button>
+              className="min-h-11 min-w-11 px-3 py-1 text-xs bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] text-[#A5B3CC] rounded-lg disabled:opacity-40">Next</button>
           </div>
         </div>
       )}

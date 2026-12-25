@@ -75,14 +75,14 @@ export function OcrUploader({ onEmailsExtracted }: OcrUploaderProps) {
   return (
     <div className="space-y-4" onPaste={handlePaste}>
       <div
-        className={`border-2 border-dashed rounded-2xl p-8 text-center transition-colors cursor-pointer ${dragging ? 'border-[#2878ED] bg-[#2878ED]/5' : 'border-[rgba(148,163,184,0.25)] hover:border-[#2878ED]/50'}`}
+        className={`border-2 border-dashed rounded-2xl p-4 text-center transition-colors cursor-pointer sm:p-8 ${dragging ? 'border-[#2878ED] bg-[#2878ED]/5' : 'border-[rgba(148,163,184,0.25)] hover:border-[#2878ED]/50'}`}
         onDragOver={e => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={e => { e.preventDefault(); setDragging(false); addImages(Array.from(e.dataTransfer.files)); }}
         onClick={() => fileRef.current?.click()}
       >
         <ImageIcon size={32} className="mx-auto mb-3 text-[#2878ED]" />
-        <p className="text-[#F1F5FF] font-medium mb-1">Drop recruitment images here</p>
+        <p className="break-words text-[#F1F5FF] font-medium mb-1">Drop recruitment images here</p>
         <p className="text-sm text-[#A5B3CC]">JPG, PNG, WEBP · Paste screenshots · Multiple files</p>
         <input ref={fileRef} type="file" accept="image/*" multiple className="hidden"
           onChange={e => { addImages(Array.from(e.target.files || [])); e.target.value = ''; }} />
@@ -132,7 +132,7 @@ export function OcrUploader({ onEmailsExtracted }: OcrUploaderProps) {
               {img.status === 'pending' && (
                 <Button size="sm" onClick={() => processImage(img.id)}>Extract</Button>
               )}
-              <button onClick={() => removeImage(img.id)} className="p-1.5 text-[#A5B3CC] hover:text-[#EF4444] transition-colors">
+              <button onClick={() => removeImage(img.id)} aria-label={`Remove ${img.file.name}`} className="flex h-11 w-11 items-center justify-center text-[#A5B3CC] hover:text-[#EF4444] transition-colors">
                 <X size={16} />
               </button>
             </div>

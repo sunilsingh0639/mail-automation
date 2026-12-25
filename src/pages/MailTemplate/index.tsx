@@ -114,8 +114,8 @@ export default function MailTemplatePage() {
   if (!editor) return null;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto min-w-0 max-w-4xl space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-bold text-[#F1F5FF]" style={{ fontFamily: 'Manrope, sans-serif' }}>Mail Template</h2>
           {template && (
@@ -124,12 +124,12 @@ export default function MailTemplatePage() {
             </p>
           )}
         </div>
-        <div className="flex gap-2">
-          <Button variant="secondary" size="sm" icon={<Eye size={14} />} onClick={() => setPreview(!preview)}>
+        <div className="grid grid-cols-2 gap-2 sm:flex">
+          <Button className="w-full sm:w-auto" variant="secondary" size="sm" icon={<Eye size={14} />} onClick={() => setPreview(!preview)}>
             {preview ? 'Edit' : 'Preview'}
           </Button>
-          <Button variant="secondary" size="sm" icon={<RotateCcw size={14} />} onClick={handleReset}>Reset</Button>
-          <Button size="sm" icon={<Save size={14} />} loading={saving} onClick={handleSave}>
+          <Button className="w-full sm:w-auto" variant="secondary" size="sm" icon={<RotateCcw size={14} />} onClick={handleReset}>Reset</Button>
+          <Button className="col-span-2 w-full sm:w-auto" size="sm" icon={<Save size={14} />} loading={saving} onClick={handleSave}>
             {template ? 'Update' : 'Save'} Template
           </Button>
         </div>
@@ -141,7 +141,7 @@ export default function MailTemplatePage() {
           <p className="text-[#F1F5FF] font-medium mb-6 pb-4 border-b border-[rgba(148,163,184,0.1)]">{subject}</p>
           <h3 className="text-sm font-semibold text-[#A5B3CC] mb-3">Body</h3>
           <div
-            className="text-[#F1F5FF] prose prose-invert max-w-none"
+            className="max-w-none break-words text-[#F1F5FF] prose prose-invert"
             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(editor.getHTML()) }}
           />
         </Card>

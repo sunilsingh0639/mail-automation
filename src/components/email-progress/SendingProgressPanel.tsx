@@ -17,8 +17,8 @@ export function SendingProgressPanel({ progress, onPause, onResume, onCancel }: 
   const isDone = progress.status === 'completed' || progress.status === 'cancelled';
 
   return (
-    <div className="bg-[#13223D] border border-[rgba(148,163,184,0.18)] rounded-2xl p-5 space-y-4">
-      <div className="flex items-center justify-between">
+    <div className="min-w-0 bg-[#13223D] border border-[rgba(148,163,184,0.18)] rounded-2xl p-3 sm:p-5 space-y-4">
+      <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold text-[#F1F5FF]">Sending Progress</h3>
         <div className="flex items-center gap-1.5">
           {isActive && <div className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" />}
@@ -43,7 +43,7 @@ export function SendingProgressPanel({ progress, onPause, onResume, onCancel }: 
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         <div className="text-center p-2 bg-[#0B1529] rounded-xl">
           <p className="text-lg font-bold text-[#F1F5FF]">{progress.total}</p>
           <p className="text-xs text-[#A5B3CC]">Total</p>
@@ -70,15 +70,15 @@ export function SendingProgressPanel({ progress, onPause, onResume, onCancel }: 
 
       {/* Current */}
       {progress.current && (isActive || isPaused) && (
-        <div className="flex items-center gap-2 text-sm text-[#A5B3CC]">
-          <Loader2 size={14} className={isActive ? 'animate-spin text-[#2878ED]' : 'text-[#F59E0B]'} />
-          <span className="truncate">{isActive ? 'Sending to:' : 'Paused at:'} <strong className="text-[#F1F5FF]">{progress.current}</strong></span>
+        <div className="flex min-w-0 items-start gap-2 text-sm text-[#A5B3CC]">
+          <Loader2 size={14} className={`mt-0.5 flex-shrink-0 ${isActive ? 'animate-spin text-[#2878ED]' : 'text-[#F59E0B]'}`} />
+          <span className="min-w-0 break-all">{isActive ? 'Sending to:' : 'Paused at:'} <strong className="text-[#F1F5FF]">{progress.current}</strong></span>
         </div>
       )}
 
       {/* Controls */}
       {!isDone && (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2 [&>button]:min-h-11">
           {isActive && <Button variant="secondary" size="sm" icon={<Pause size={14} />} onClick={onPause}>Pause</Button>}
           {isPaused && <Button size="sm" icon={<Play size={14} />} onClick={onResume}>Resume</Button>}
           <Button variant="danger" size="sm" icon={<X size={14} />} onClick={onCancel}>Cancel Remaining</Button>

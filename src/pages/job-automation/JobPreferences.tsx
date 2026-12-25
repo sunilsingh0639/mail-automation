@@ -19,13 +19,13 @@ function TagInput({ label, values, onChange, placeholder }: {
       <label className="block text-sm font-medium text-[#A5B3CC] mb-2">{label}</label>
       <div className="flex flex-wrap gap-2 mb-2">
         {values.map(v => (
-          <span key={v} className="flex items-center gap-1 px-2.5 py-1 bg-violet-600/20 border border-violet-500/30 rounded-lg text-xs text-violet-300">
+          <span key={v} className="flex items-center gap-1 break-all px-2.5 py-1 bg-violet-600/20 border border-violet-500/30 rounded-lg text-xs text-violet-300">
             {v}
-            <button onClick={() => onChange(values.filter(x => x !== v))} className="hover:text-white"><X size={10} /></button>
+            <button onClick={() => onChange(values.filter(x => x !== v))} aria-label={`Remove ${v}`} className="flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center hover:text-white"><X size={12} /></button>
           </span>
         ))}
       </div>
-      <div className="flex gap-2">
+      <div className="flex min-w-0 gap-2">
         <input
           value={input}
           onChange={e => setInput(e.target.value)}
@@ -33,7 +33,7 @@ function TagInput({ label, values, onChange, placeholder }: {
           placeholder={placeholder}
           className="flex-1 bg-[#0A1628] border border-[rgba(148,163,184,0.15)] rounded-xl px-3 py-2 text-sm text-[#F1F5FF] placeholder-[#8899BB] focus:outline-none focus:border-violet-500"
         />
-        <button onClick={add} className="px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl transition-colors">
+        <button onClick={add} aria-label={`Add ${label}`} className="flex h-11 w-11 flex-shrink-0 items-center justify-center bg-violet-600 hover:bg-violet-700 text-white rounded-xl transition-colors">
           <Plus size={14} />
         </button>
       </div>
@@ -74,13 +74,13 @@ export default function JobPreferencesPage() {
   if (loading) return <div className="flex items-center justify-center h-64"><div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" /></div>;
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="min-w-0 space-y-6 max-w-2xl">
       <div>
         <h1 className="text-xl font-bold text-[#F1F5FF]">Job Preferences</h1>
         <p className="text-sm text-[#8899BB] mt-1">Define what jobs to match against your hiring posts.</p>
       </div>
 
-      <div className="bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl p-5 space-y-5">
+      <div className="min-w-0 bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl p-4 space-y-5 sm:p-5">
         <TagInput label="Job Titles" values={pref.jobTitles} onChange={v => setPref(p => ({ ...p, jobTitles: v }))} placeholder="e.g. Software Engineer" />
         <TagInput label="Preferred Locations" values={pref.locations} onChange={v => setPref(p => ({ ...p, locations: v }))} placeholder="e.g. Bangalore, Remote" />
         <TagInput label="Keywords to Match" values={pref.keywords} onChange={v => setPref(p => ({ ...p, keywords: v }))} placeholder="e.g. React, Node.js" />
@@ -106,7 +106,7 @@ export default function JobPreferencesPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-[#A5B3CC] mb-2">Min Experience (years)</label>
             <input type="number" min={0} max={20} value={pref.minExperienceYears}
@@ -132,7 +132,7 @@ export default function JobPreferencesPage() {
       <button
         onClick={save}
         disabled={saving}
-        className="px-6 py-2.5 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-xl font-medium transition-colors"
+        className="min-h-11 w-full px-6 py-2.5 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-xl font-medium transition-colors sm:w-auto"
       >
         {saving ? 'Saving...' : 'Save Preferences'}
       </button>

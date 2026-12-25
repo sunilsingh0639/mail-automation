@@ -47,15 +47,15 @@ export default function AutomationSettingsPage() {
   );
 
   return (
-    <div className="space-y-6 max-w-xl">
+    <div className="min-w-0 space-y-6 max-w-xl">
       <div>
         <h1 className="text-xl font-bold text-[#F1F5FF]">Automation Settings</h1>
         <p className="text-sm text-[#8899BB] mt-1">Configure how Smart Job Automation behaves.</p>
       </div>
 
-      <div className="bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl p-5 space-y-5">
-        <div className="flex items-center justify-between">
-          <div>
+      <div className="min-w-0 bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl p-4 space-y-5 sm:p-5">
+        <div className="flex items-start justify-between gap-3 sm:items-center">
+          <div className="min-w-0">
             <p className="text-sm font-medium text-[#F1F5FF]">Enable Automation</p>
             <p className="text-xs text-[#8899BB] mt-0.5">Allow scheduled matching and auto-discovery</p>
           </div>
@@ -67,8 +67,8 @@ export default function AutomationSettingsPage() {
           </button>
         </div>
 
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex items-start justify-between gap-3 sm:items-center">
+          <div className="min-w-0">
             <p className="text-sm font-medium text-[#F1F5FF]">Require Approval Before Sending</p>
             <p className="text-xs text-[#8899BB] mt-0.5">Manually approve each discovered job before application is sent</p>
           </div>
@@ -117,7 +117,7 @@ export default function AutomationSettingsPage() {
       </div>
 
       <button onClick={save} disabled={saving}
-        className="px-6 py-2.5 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-xl font-medium transition-colors">
+        className="min-h-11 w-full px-6 py-2.5 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-xl font-medium transition-colors sm:w-auto">
         {saving ? 'Saving...' : 'Save Settings'}
       </button>
     </div>

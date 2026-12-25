@@ -50,7 +50,7 @@ export default function ApplicationHistoryPage() {
           <p>No applications yet.</p>
         </div>
       ) : (
-        <div className="bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl overflow-hidden">
+        <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-[rgba(148,163,184,0.1)] bg-[#0F1E35]">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-[rgba(148,163,184,0.08)]">

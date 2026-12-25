@@ -109,7 +109,7 @@ export default function Settings() {
                 <p className="text-xs text-[#A5B3CC]">{smtpStatus?.requiresReauthentication ? 'Reauthentication Required' : 'Email sending is disabled'}</p>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button size="sm" onClick={openSmtpWizard}>Configure Gmail SMTP</Button>
               <Button size="sm" variant="secondary" onClick={openSmtpWizard}>Setup Instructions</Button>
             </div>
@@ -127,8 +127,8 @@ export default function Settings() {
             onChange={e => setSenderName(e.target.value)}
             placeholder="Your Name"
           />
-          <div className="flex items-center justify-between p-3 bg-[#0B1529] rounded-xl">
-            <div>
+          <div className="flex flex-col items-start justify-between gap-3 p-3 bg-[#0B1529] rounded-xl sm:flex-row sm:items-center">
+            <div className="min-w-0">
               <p className="text-sm font-medium text-[#F1F5FF]">Duplicate Email Protection</p>
               <p className="text-xs text-[#A5B3CC]">Warn before sending to previously contacted recipients</p>
             </div>
@@ -147,8 +147,8 @@ export default function Settings() {
       <Card className="p-5">
         <h3 className="font-semibold text-[#F1F5FF] mb-4">Data Management</h3>
         <div className="space-y-3">
-          <div className="flex items-center justify-between p-3 bg-[#0B1529] rounded-xl">
-            <div>
+          <div className="flex flex-col items-start justify-between gap-3 p-3 bg-[#0B1529] rounded-xl sm:flex-row sm:items-center">
+            <div className="min-w-0">
               <p className="text-sm font-medium text-[#F1F5FF]">Export Email History</p>
               <p className="text-xs text-[#A5B3CC]">Download email history as a CSV file</p>
             </div>
@@ -161,8 +161,8 @@ export default function Settings() {
             </div>
             <Button variant="danger" size="sm" icon={<Trash2 size={14} />} onClick={() => setConfirmClearResume(true)}>Clear</Button>
           </div>
-          <div className="flex items-center justify-between p-3 bg-[#EF4444]/5 border border-[#EF4444]/20 rounded-xl">
-            <div>
+          <div className="flex flex-col items-start justify-between gap-3 p-3 bg-[#EF4444]/5 border border-[#EF4444]/20 rounded-xl sm:flex-row sm:items-center">
+            <div className="min-w-0">
               <p className="text-sm font-medium text-[#EF4444]">Sign out</p>
               <p className="text-xs text-[#A5B3CC]">End this application session</p>
             </div>

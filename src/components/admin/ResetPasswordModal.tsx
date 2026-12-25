@@ -4,6 +4,7 @@ import { adminService } from '../../services/admin.service';
 import { Button } from '../../components/common/Button';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 interface Props { userId: number; userEmail: string; onClose: () => void; }
 
@@ -15,6 +16,8 @@ function generatePassword() {
 }
 
 export function ResetPasswordModal({ userId, userEmail, onClose }: Props) {
+  useBodyScrollLock(true);
+
   const [pwd, setPwd] = useState('');
   const [confirm, setConfirm] = useState('');
   const [show, setShow] = useState(false);
@@ -41,11 +44,11 @@ export function ResetPasswordModal({ userId, userEmail, onClose }: Props) {
   const gen = () => { const p = generatePassword(); setPwd(p); setConfirm(p); setShow(true); };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-        className="relative bg-[#13223D] border border-[rgba(148,163,184,0.18)] rounded-2xl p-6 w-full max-w-md shadow-2xl z-10">
+        className="relative my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[rgba(148,163,184,0.18)] bg-[#13223D] p-4 shadow-2xl z-10 sm:p-6">
         <h3 className="text-lg font-semibold text-[#F1F5FF] mb-1">Reset Password</h3>
         <p className="text-sm text-[#A5B3CC] mb-5">For: <span className="text-[#F1F5FF]">{userEmail}</span></p>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -75,7 +78,7 @@ export function ResetPasswordModal({ userId, userEmail, onClose }: Props) {
           <p className="text-xs text-[#A5B3CC] bg-[#0B1529] rounded-xl p-3">
             The user will be required to change this password on next login. This does not affect their Gmail SMTP credentials.
           </p>
-          <div className="flex gap-3 justify-end">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
             <Button variant="secondary" size="sm" type="button" onClick={onClose}>Cancel</Button>
             <Button size="sm" type="submit" loading={loading}>Reset Password</Button>
           </div>

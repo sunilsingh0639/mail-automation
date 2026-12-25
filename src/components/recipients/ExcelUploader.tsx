@@ -37,20 +37,20 @@ export function ExcelUploader({ onEmailsExtracted }: ExcelUploaderProps) {
   return (
     <div className="space-y-4">
       <div
-        className={`border-2 border-dashed rounded-2xl p-8 text-center transition-colors cursor-pointer ${dragging ? 'border-[#2878ED] bg-[#2878ED]/5' : 'border-[rgba(148,163,184,0.25)] hover:border-[#2878ED]/50'}`}
+        className={`border-2 border-dashed rounded-2xl p-4 text-center transition-colors cursor-pointer sm:p-8 ${dragging ? 'border-[#2878ED] bg-[#2878ED]/5' : 'border-[rgba(148,163,184,0.25)] hover:border-[#2878ED]/50'}`}
         onDragOver={e => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={e => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files[0]; if (f) handleFile(f); }}
         onClick={() => fileRef.current?.click()}
       >
         <FileSpreadsheet size={32} className="mx-auto mb-3 text-[#22C55E]" />
-        <p className="text-[#F1F5FF] font-medium mb-1">Drop Excel or CSV file here</p>
+        <p className="break-words text-[#F1F5FF] font-medium mb-1">Drop Excel or CSV file here</p>
         <p className="text-sm text-[#A5B3CC]">XLS, XLSX, CSV · Auto-detects email column</p>
         <input ref={fileRef} type="file" accept=".xls,.xlsx,.csv" className="hidden"
           onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = ''; }} />
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex justify-center sm:justify-end">
         <Button variant="ghost" size="sm" icon={<Download size={14} />} onClick={generateSampleExcel}>
           Download Sample Template
         </Button>

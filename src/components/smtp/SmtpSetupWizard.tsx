@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { smtpService } from '../../services/smtp.service';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 interface SmtpSetupWizardProps {
   open: boolean;
@@ -13,6 +14,7 @@ interface SmtpSetupWizardProps {
 }
 
 export function SmtpSetupWizard({ open, onClose }: SmtpSetupWizardProps) {
+  useBodyScrollLock(open);
   const { user, smtpStatus, refreshSmtpStatus } = useAuth();
   const [step, setStep] = useState(1);
   const [displayName, setDisplayName] = useState('');
@@ -102,7 +104,7 @@ export function SmtpSetupWizard({ open, onClose }: SmtpSetupWizardProps) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#060D1B]/85 px-3 py-6 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#060D1B]/85 px-2 py-[calc(0.5rem+env(safe-area-inset-top))] pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-sm sm:px-3 sm:py-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -111,12 +113,12 @@ export function SmtpSetupWizard({ open, onClose }: SmtpSetupWizardProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="smtp-wizard-title"
-            className="relative max-h-[calc(100vh-3rem)] w-full max-w-xl overflow-y-auto rounded-3xl border border-[rgba(148,163,184,0.18)] bg-[#13223D] shadow-2xl"
+            className="relative max-h-[calc(100dvh-1rem)] w-full max-w-xl overflow-y-auto rounded-3xl border border-[rgba(148,163,184,0.18)] bg-[#13223D] shadow-2xl sm:max-h-[calc(100dvh-3rem)]"
             initial={{ opacity: 0, scale: 0.96, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 18 }}
           >
-            <button onClick={closeAndClear} className="absolute right-4 top-4 z-10 rounded-lg p-2 text-[#A5B3CC] hover:bg-[#0B1529] hover:text-[#F1F5FF]" aria-label="Close SMTP setup">
+            <button onClick={closeAndClear} className="absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-lg text-[#A5B3CC] hover:bg-[#0B1529] hover:text-[#F1F5FF] sm:right-4 sm:top-4" aria-label="Close SMTP setup">
               <X size={18} />
             </button>
 
@@ -130,18 +132,18 @@ export function SmtpSetupWizard({ open, onClose }: SmtpSetupWizardProps) {
               </div>
             ) : (
               <>
-                <div className="border-b border-[rgba(148,163,184,0.1)] px-6 pb-5 pt-7 pr-14">
+                <div className="border-b border-[rgba(148,163,184,0.1)] px-4 pb-4 pt-6 pr-12 sm:px-6 sm:pb-5 sm:pt-7 sm:pr-14">
                   <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2878ED] to-[#10B9D4] text-white">
                     <Mail size={21} />
                   </div>
-                  <h2 id="smtp-wizard-title" className="text-2xl font-bold text-[#F1F5FF]" style={{ fontFamily: 'Manrope, sans-serif' }}>Welcome to CareerMailer!</h2>
+                  <h2 id="smtp-wizard-title" className="text-xl font-bold text-[#F1F5FF] sm:text-2xl" style={{ fontFamily: 'Manrope, sans-serif' }}>Welcome to CareerMailer!</h2>
                   <p className="mt-2 text-sm text-[#A5B3CC]">Connect your Gmail account to start sending emails directly from your own email address.</p>
                   <div className="mt-4 rounded-xl border border-[#F59E0B]/20 bg-[#F59E0B]/10 px-4 py-3 text-sm text-[#F59E0B]">
                     Your Gmail SMTP configuration is not completed. Please complete the following steps to enable email sending.
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 px-6 pt-5">
+                <div className="grid grid-cols-3 gap-1 px-3 pt-4 sm:gap-2 sm:px-6 sm:pt-5">
                   {['2-Step Verification', 'App Password', 'SMTP Setup'].map((label, index) => (
                     <div key={label} className="text-center">
                       <div className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${step >= index + 1 ? 'bg-[#2878ED] text-white' : 'bg-[#0B1529] text-[#A5B3CC]'}`}>{index + 1}</div>
@@ -150,7 +152,7 @@ export function SmtpSetupWizard({ open, onClose }: SmtpSetupWizardProps) {
                   ))}
                 </div>
 
-                <div className="px-6 py-5">
+                <div className="px-4 py-4 sm:px-6 sm:py-5">
                   {step === 1 && (
                     <div className="space-y-4">
                       <div className="flex items-start gap-3">
@@ -222,9 +224,9 @@ export function SmtpSetupWizard({ open, onClose }: SmtpSetupWizardProps) {
                         <Input label="Security Type" value="SSL/TLS" readOnly />
                       </div>
                       {error && <p role="alert" className="rounded-xl border border-[#EF4444]/20 bg-[#EF4444]/10 px-3 py-2 text-sm text-[#EF4444]">{error}</p>}
-                      <div className="flex flex-wrap justify-between gap-2">
+                      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
                         <Button variant="secondary" icon={<ArrowLeft size={16} />} onClick={() => setStep(2)}>Back</Button>
-                        <div className="flex gap-2">
+                        <div className="flex flex-col gap-2 sm:flex-row">
                           <Button variant="secondary" loading={isVerifying} onClick={testConnection}>Test SMTP Connection</Button>
                           <Button loading={isVerifying} onClick={saveConfiguration}>Verify &amp; Save</Button>
                         </div>

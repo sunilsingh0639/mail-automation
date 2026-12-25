@@ -82,7 +82,7 @@ export default function ConnectedAccountsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <div>
         <h1 className="text-xl font-bold text-[#F1F5FF]">Connected Accounts</h1>
         <p className="text-sm text-[#8899BB] mt-1">Import sources for hiring posts and job discovery.</p>
@@ -98,8 +98,8 @@ export default function ConnectedAccountsPage() {
       </div>
 
       {/* URL Fetch Wizard */}
-      <div className="bg-[#0F1E35] border border-cyan-500/30 rounded-xl p-5 space-y-4">
-        <div className="flex items-center gap-2">
+      <div className="min-w-0 bg-[#0F1E35] border border-cyan-500/30 rounded-xl p-4 space-y-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-2">
           <Globe size={16} className="text-cyan-400" />
           <h3 className="text-sm font-semibold text-[#F1F5FF]">Import from URL</h3>
           <span className="text-xs px-2 py-0.5 rounded-full bg-green-500/20 text-green-400">Available</span>
@@ -108,7 +108,7 @@ export default function ConnectedAccountsPage() {
           Paste a job posting URL. The backend will fetch the page, extract contact emails,
           and pre-fill a hiring post for you to review and save.
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <input
             value={urlInput}
             onChange={e => {
@@ -118,13 +118,14 @@ export default function ConnectedAccountsPage() {
             }}
             disabled={fetching}
             onKeyDown={e => e.key === 'Enter' && handleFetch()}
+            type="url"
             placeholder="https://company.com/careers/job-posting"
-            className="flex-1 bg-[#0A1628] border border-[rgba(148,163,184,0.15)] rounded-xl px-3 py-2 text-sm text-[#F1F5FF] placeholder-[#8899BB] focus:outline-none focus:border-cyan-500"
+            className="min-w-0 min-h-11 flex-1 bg-[#0A1628] border border-[rgba(148,163,184,0.15)] rounded-xl px-3 py-2 text-sm text-[#F1F5FF] placeholder-[#8899BB] focus:outline-none focus:border-cyan-500"
           />
           <button
             onClick={handleFetch}
             disabled={fetching}
-            className="flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors"
+            className="flex min-h-11 w-full items-center justify-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors sm:w-auto"
           >
             <Globe size={14} />
             {fetching ? 'Fetching...' : 'Fetch'}
@@ -133,9 +134,9 @@ export default function ConnectedAccountsPage() {
 
         {fetchResult && (
           <div className="border border-cyan-500/20 rounded-xl p-4 space-y-3 bg-[#0A1628]">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-medium text-cyan-300">Review extracted data</p>
-              <button onClick={() => setFetchResult(null)} className="text-[#8899BB] hover:text-[#F1F5FF]">
+              <button onClick={() => setFetchResult(null)} aria-label="Close extracted job details" className="flex h-11 w-11 flex-shrink-0 items-center justify-center text-[#8899BB] hover:text-[#F1F5FF]">
                 <X size={14} />
               </button>
             </div>
@@ -194,7 +195,7 @@ export default function ConnectedAccountsPage() {
             )}
 
             <button onClick={handleSavePost} disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors">
+              className="flex min-h-11 w-full items-center justify-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors sm:w-auto">
               <ArrowRight size={14} />
               {saving ? 'Saving...' : 'Save as Hiring Post'}
             </button>
@@ -248,7 +249,7 @@ export default function ConnectedAccountsPage() {
               <div className="flex items-start gap-3">
                 <Icon size={18} className={`${s.color} flex-shrink-0 mt-0.5`} />
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <h3 className="text-sm font-semibold text-[#F1F5FF]">{s.name}</h3>
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
                       s.status === 'available' ? 'bg-green-500/20 text-green-400' : 'bg-[#0F1E35] text-[#8899BB]'
@@ -261,20 +262,21 @@ export default function ConnectedAccountsPage() {
                 </div>
               </div>
 
-              <div className="bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl p-4">
-                <p className="text-sm font-medium text-[#F1F5FF]">LinkedIn / Naukri fallback</p>
-                <p className="text-xs text-[#8899BB] mt-1">
-                  If a site requires sign-in or blocks retrieval, paste the job text into a Hiring Post description
-                  or import a screenshot with OCR. Automated access to LinkedIn and Naukri is not attempted.
-                </p>
-                <button onClick={() => navigate('/job-automation/hiring-posts')}
-                  className="mt-3 px-3 py-2 bg-[#13223D] hover:bg-[#1A2D4D] text-[#A5B3CC] rounded-lg text-xs font-medium transition-colors">
-                  Open Hiring Posts (paste text or use screenshot OCR)
-                </button>
-              </div>
             </div>
           );
         })}
+      </div>
+
+      <div className="bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl p-4">
+        <p className="text-sm font-medium text-[#F1F5FF]">LinkedIn / Naukri fallback</p>
+        <p className="text-xs text-[#8899BB] mt-1">
+          If a site requires sign-in or blocks retrieval, paste the job text into a Hiring Post description
+          or import a screenshot with OCR. Automated access to LinkedIn and Naukri is not attempted.
+        </p>
+        <button onClick={() => navigate('/job-automation/hiring-posts')}
+          className="mt-3 min-h-11 w-full px-3 py-2 bg-[#13223D] hover:bg-[#1A2D4D] text-[#A5B3CC] rounded-lg text-xs font-medium transition-colors sm:w-auto">
+          Open Hiring Posts (paste text or use screenshot OCR)
+        </button>
       </div>
     </div>
   );

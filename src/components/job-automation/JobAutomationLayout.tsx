@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -6,6 +6,7 @@ import {
   Briefcase, Clock, History, Settings, ScrollText,
   ChevronLeft, X, Zap
 } from 'lucide-react';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 const SUB_NAV = [
   { path: '/job-automation/dashboard', label: 'Automation Dashboard', icon: LayoutDashboard },
@@ -25,6 +26,17 @@ export function JobAutomationLayout({ onClose }: Props) {
   const [subCollapsed, setSubCollapsed] = useState(false);
   const [mobileSubOpen, setMobileSubOpen] = useState(false);
   const location = useLocation();
+
+  useBodyScrollLock(mobileSubOpen);
+
+  useEffect(() => {
+    if (!mobileSubOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileSubOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [mobileSubOpen]);
 
   const subSidebar = (
     <div className="flex flex-col h-full bg-[#0A1628] border-r border-[rgba(148,163,184,0.08)]">
@@ -56,7 +68,7 @@ export function JobAutomationLayout({ onClose }: Props) {
               to={item.path}
               onClick={() => setMobileSubOpen(false)}
               title={subCollapsed ? item.label : undefined}
-              className={`flex items-center gap-2.5 px-3 py-2 mx-2 rounded-lg transition-all duration-150 group relative text-sm ${
+              className={`flex min-h-11 items-center gap-2.5 px-3 py-2 mx-2 rounded-lg transition-all duration-150 group relative text-sm ${
                 isActive
                   ? 'bg-violet-600/20 text-violet-300 border border-violet-500/30'
                   : 'text-[#8899BB] hover:text-[#F1F5FF] hover:bg-[#13223D]'
@@ -87,14 +99,15 @@ export function JobAutomationLayout({ onClose }: Props) {
       <div className="p-3 border-t border-[rgba(148,163,184,0.08)] space-y-1">
         <button
           onClick={onClose}
-          className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#8899BB] hover:text-[#F1F5FF] hover:bg-[#13223D] transition-colors text-sm"
+          className="min-h-11 w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#8899BB] hover:text-[#F1F5FF] hover:bg-[#13223D] transition-colors text-sm"
         >
           <ChevronLeft size={15} className="flex-shrink-0" />
           {!subCollapsed && <span className="font-medium">Back to App</span>}
         </button>
         <button
           onClick={() => setSubCollapsed(c => !c)}
-          className="w-full flex items-center justify-center p-1.5 rounded-lg text-[#8899BB] hover:text-[#F1F5FF] hover:bg-[#13223D] transition-colors"
+          aria-label={subCollapsed ? 'Expand job navigation' : 'Collapse job navigation'}
+          className="hidden min-h-11 w-full items-center justify-center p-1.5 rounded-lg text-[#8899BB] hover:text-[#F1F5FF] hover:bg-[#13223D] transition-colors lg:flex"
         >
           <ChevronLeft size={14} className={`transition-transform ${subCollapsed ? 'rotate-180' : ''}`} />
         </button>
@@ -114,10 +127,11 @@ export function JobAutomationLayout({ onClose }: Props) {
       </motion.div>
 
       {/* Mobile sub-sidebar toggle */}
-      <div className="lg:hidden fixed bottom-4 left-4 z-50">
+      <div className="lg:hidden fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-30">
         <button
           onClick={() => setMobileSubOpen(true)}
-          className="w-10 h-10 rounded-full bg-violet-600 flex items-center justify-center shadow-lg"
+          aria-label="Open job automation navigation"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-violet-600 shadow-lg"
         >
           <Zap size={18} className="text-white" />
         </button>
@@ -131,14 +145,16 @@ export function JobAutomationLayout({ onClose }: Props) {
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 bg-black/60 z-40 lg:hidden"
               onClick={() => setMobileSubOpen(false)}
+              aria-hidden="true"
             />
             <motion.div
               initial={{ x: -240 }} animate={{ x: 0 }} exit={{ x: -240 }}
               transition={{ type: 'spring', damping: 25 }}
-              className="fixed left-0 top-0 h-full w-56 z-50 lg:hidden"
+              className="fixed left-0 top-0 z-50 h-dvh w-[min(14rem,calc(100vw-2rem))] lg:hidden"
+              aria-label="Job automation navigation"
             >
               <div className="absolute top-3 right-3 z-10">
-                <button onClick={() => setMobileSubOpen(false)} className="p-1.5 rounded-lg text-[#8899BB] hover:text-white hover:bg-[#13223D]">
+                <button onClick={() => setMobileSubOpen(false)} aria-label="Close job navigation" className="flex h-11 w-11 items-center justify-center rounded-lg text-[#8899BB] hover:text-white hover:bg-[#13223D]">
                   <X size={16} />
                 </button>
               </div>

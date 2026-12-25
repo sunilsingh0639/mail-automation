@@ -62,7 +62,7 @@ export default function AdminEmailHistory() {
           <h2 className="text-xl font-bold text-[#F1F5FF]">All Email History</h2>
           <p className="text-sm text-[#A5B3CC]">{total} total records</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="sm" icon={<Download size={14} />} onClick={handleExport}>Export CSV</Button>
           <Button variant="secondary" size="sm" icon={<RefreshCw size={14} />} onClick={() => load()}>Refresh</Button>
         </div>
@@ -128,7 +128,7 @@ export default function AdminEmailHistory() {
           </table>
         </div>
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-[rgba(148,163,184,0.1)]">
+          <div className="flex flex-col gap-3 px-4 py-3 border-t border-[rgba(148,163,184,0.1)] sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-[#A5B3CC]">Page {page} of {totalPages}</p>
             <div className="flex gap-2">
               <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>

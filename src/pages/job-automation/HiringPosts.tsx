@@ -119,24 +119,24 @@ export default function HiringPostsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h1 className="text-xl font-bold text-[#F1F5FF]">Hiring Posts</h1>
           <p className="text-sm text-[#8899BB] mt-0.5">{total} posts</p>
         </div>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <input ref={imgRef} type="file" accept="image/*" className="hidden" onChange={handleOcrImport} />
           <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleCsvImport} />
           <button onClick={() => imgRef.current?.click()} disabled={ocrLoading}
-            className="flex items-center gap-1.5 px-3 py-2 bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] text-[#A5B3CC] hover:text-[#F1F5FF] rounded-xl text-sm transition-colors">
+            className="flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] text-[#A5B3CC] hover:text-[#F1F5FF] rounded-xl text-sm transition-colors">
             <ImageIcon size={14} />{ocrLoading ? 'Scanning...' : 'OCR'}
           </button>
           <button onClick={() => fileRef.current?.click()}
-            className="flex items-center gap-1.5 px-3 py-2 bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] text-[#A5B3CC] hover:text-[#F1F5FF] rounded-xl text-sm transition-colors">
+            className="flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] text-[#A5B3CC] hover:text-[#F1F5FF] rounded-xl text-sm transition-colors">
             <FileSpreadsheet size={14} /> Import
           </button>
           <button onClick={() => setShowForm(true)}
-            className="flex items-center gap-1.5 px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-sm transition-colors">
+            className="flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-sm transition-colors">
             <Plus size={14} /> Add Post
           </button>
         </div>
@@ -144,7 +144,7 @@ export default function HiringPostsPage() {
 
       {/* Add form */}
       {showForm && (
-        <div className="bg-[#0F1E35] border border-violet-500/30 rounded-xl p-5 space-y-4">
+        <div className="bg-[#0F1E35] border border-violet-500/30 rounded-xl p-4 space-y-4 sm:p-5">
           <h3 className="text-sm font-semibold text-[#F1F5FF]">New Hiring Post</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[
@@ -169,13 +169,13 @@ export default function HiringPostsPage() {
               rows={3} placeholder="Job description..."
               className="w-full bg-[#0A1628] border border-[rgba(148,163,184,0.15)] rounded-xl px-3 py-2 text-sm text-[#F1F5FF] placeholder-[#8899BB] focus:outline-none focus:border-violet-500 resize-none" />
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <button onClick={submit} disabled={saving}
-              className="px-4 py-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors">
+              className="min-h-11 w-full px-4 py-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors sm:w-auto">
               {saving ? 'Saving...' : 'Save Post'}
             </button>
             <button onClick={() => { setShowForm(false); setForm(EMPTY_FORM); }}
-              className="px-4 py-2 bg-[#0A1628] border border-[rgba(148,163,184,0.15)] text-[#A5B3CC] hover:text-[#F1F5FF] rounded-xl text-sm transition-colors">
+              className="min-h-11 w-full px-4 py-2 bg-[#0A1628] border border-[rgba(148,163,184,0.15)] text-[#A5B3CC] hover:text-[#F1F5FF] rounded-xl text-sm transition-colors sm:w-auto">
               Cancel
             </button>
           </div>
@@ -192,6 +192,7 @@ export default function HiringPostsPage() {
         </div>
       ) : (
         <div className="bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl overflow-hidden">
+          <div className="max-w-full overflow-x-auto overscroll-x-contain">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-[rgba(148,163,184,0.08)]">
@@ -203,10 +204,10 @@ export default function HiringPostsPage() {
             <tbody>
               {posts.map(p => (
                 <tr key={p.id} className="border-b border-[rgba(148,163,184,0.06)] hover:bg-[#13223D]/40 transition-colors">
-                  <td className="px-4 py-3 text-[#F1F5FF] font-medium">{p.title}</td>
+                  <td className="break-words px-4 py-3 text-[#F1F5FF] font-medium">{p.title}</td>
                   <td className="px-4 py-3 text-[#A5B3CC]">{p.companyName}</td>
                   <td className="px-4 py-3 text-[#8899BB]">{p.location || '—'}</td>
-                  <td className="px-4 py-3 text-[#8899BB]">{p.contactEmail || '—'}</td>
+                  <td className="break-all px-4 py-3 text-[#8899BB]">{p.contactEmail || '—'}</td>
                   <td className="px-4 py-3 text-[#8899BB]">{p.source}</td>
                   <td className="px-4 py-3">
                     <span className={`text-xs px-2 py-0.5 rounded-full ${STATUS_COLORS[p.status] || 'bg-[#13223D] text-[#8899BB]'}`}>{p.status}</span>
@@ -219,12 +220,12 @@ export default function HiringPostsPage() {
                           <ExternalLink size={13} />
                         </a>
                       )}
-                      <button onClick={() => runMatch(p.id)} disabled={matching === p.id}
-                        className="p-1.5 rounded-lg text-violet-400 hover:text-violet-300 hover:bg-violet-500/10 transition-colors" title="Run matching">
+                      <button onClick={() => runMatch(p.id)} disabled={matching === p.id} aria-label={`Run matching for ${p.title}`}
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-violet-400 hover:text-violet-300 hover:bg-violet-500/10 transition-colors" title="Run matching">
                         <Play size={13} />
                       </button>
-                      <button onClick={() => remove(p.id)}
-                        className="p-1.5 rounded-lg text-[#8899BB] hover:text-red-400 hover:bg-red-500/10 transition-colors">
+                      <button onClick={() => remove(p.id)} aria-label={`Remove ${p.title}`}
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-[#8899BB] hover:text-red-400 hover:bg-red-500/10 transition-colors">
                         <Trash2 size={13} />
                       </button>
                     </div>
@@ -233,14 +234,15 @@ export default function HiringPostsPage() {
               ))}
             </tbody>
           </table>
+          </div>
           {total > 20 && (
-            <div className="flex items-center justify-between px-4 py-3 border-t border-[rgba(148,163,184,0.08)]">
+            <div className="flex flex-col gap-2 px-4 py-3 border-t border-[rgba(148,163,184,0.08)] sm:flex-row sm:items-center sm:justify-between">
               <span className="text-xs text-[#8899BB]">Page {page} of {Math.ceil(total / 20)}</span>
               <div className="flex gap-2">
                 <button disabled={page === 1} onClick={() => load(page - 1)}
-                  className="px-3 py-1 text-xs bg-[#0A1628] border border-[rgba(148,163,184,0.15)] text-[#A5B3CC] rounded-lg disabled:opacity-40">Prev</button>
+                  className="min-h-11 min-w-11 px-3 py-1 text-xs bg-[#0A1628] border border-[rgba(148,163,184,0.15)] text-[#A5B3CC] rounded-lg disabled:opacity-40">Prev</button>
                 <button disabled={page * 20 >= total} onClick={() => load(page + 1)}
-                  className="px-3 py-1 text-xs bg-[#0A1628] border border-[rgba(148,163,184,0.15)] text-[#A5B3CC] rounded-lg disabled:opacity-40">Next</button>
+                  className="min-h-11 min-w-11 px-3 py-1 text-xs bg-[#0A1628] border border-[rgba(148,163,184,0.15)] text-[#A5B3CC] rounded-lg disabled:opacity-40">Next</button>
               </div>
             </div>
           )}

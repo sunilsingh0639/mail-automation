@@ -71,22 +71,22 @@ export default function UserDetails() {
   const smtpBadgeVariant = user.smtpStatus === 'Configured' ? 'success' : user.smtpStatus === 'Reauth Required' ? 'warning' : 'default';
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center gap-3">
+    <div className="min-w-0 space-y-5">
+      <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="sm" icon={<ArrowLeft size={16} />} onClick={() => navigate('/admin/users')}>Back</Button>
         <h2 className="text-xl font-bold text-[#F1F5FF]">User Details</h2>
       </div>
 
       {/* Profile Summary Card */}
-      <Card className="p-6">
+      <Card className="min-w-0 p-4 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex items-start gap-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2878ED] to-[#10B9D4] flex items-center justify-center text-xl font-bold text-white flex-shrink-0">
               {user.fullName.slice(0, 1).toUpperCase()}
             </div>
-            <div>
+            <div className="min-w-0">
               <h3 className="text-lg font-bold text-[#F1F5FF]">{user.fullName}</h3>
-              <p className="text-sm text-[#A5B3CC]">{user.email}</p>
+              <p className="break-all text-sm text-[#A5B3CC]">{user.email}</p>
               {user.mobileNumber && <p className="text-sm text-[#A5B3CC]">{user.mobileNumber}</p>}
               <div className="flex flex-wrap gap-2 mt-2">
                 <Badge variant={user.isActive ? 'success' : 'error'}>{user.isActive ? 'Active' : 'Inactive'}</Badge>
@@ -134,7 +134,7 @@ export default function UserDetails() {
       </div>
 
       {/* Tab Content */}
-      <Card className="p-5">
+      <Card className="min-w-0 p-4 sm:p-5">
         {tabLoading && (
           <div className="flex items-center justify-center h-32">
             <div className="w-6 h-6 border-2 border-[#2878ED] border-t-transparent rounded-full animate-spin" />
@@ -190,13 +190,13 @@ export default function UserDetails() {
           return (
             <div className="space-y-3">
               {resumes.map(r => (
-                <div key={r.id} className="flex items-center justify-between bg-[#0B1529] rounded-xl p-3">
-                  <div>
+                <div key={r.id} className="flex flex-col gap-3 bg-[#0B1529] rounded-xl p-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
                     <p className="text-sm font-medium text-[#F1F5FF]">{r.resumeName}</p>
                     <p className="text-xs text-[#A5B3CC]">{r.originalFileName} · {(r.fileSize / 1024).toFixed(1)} KB · v{r.version}</p>
                     <p className="text-xs text-[#A5B3CC]">Uploaded: {new Date(r.uploadedAt).toLocaleDateString()}</p>
                   </div>
-                  <a href={adminService.getResumeDownloadUrl(userId, r.id)} target="_blank" rel="noreferrer">
+                  <a className="flex-shrink-0" href={adminService.getResumeDownloadUrl(userId, r.id)} target="_blank" rel="noreferrer">
                     <Button variant="secondary" size="sm" icon={<Download size={14} />}>Download</Button>
                   </a>
                 </div>
@@ -209,7 +209,7 @@ export default function UserDetails() {
           const hist = tabData.history as { data: Array<{ id: number; senderEmail: string; recipientEmail: string; subject: string; resumeFileName: string; submissionStatus: string; createdDate: string; messageId: string; errorMessage: string }> } | null;
           if (!hist?.data?.length) return <p className="text-[#A5B3CC] text-sm">No email history.</p>;
           return (
-            <div className="overflow-x-auto">
+            <div className="max-w-full overflow-x-auto overscroll-x-contain">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-[rgba(148,163,184,0.1)]">

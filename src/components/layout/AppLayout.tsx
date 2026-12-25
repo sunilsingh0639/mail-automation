@@ -5,6 +5,7 @@ import { Header } from './Header';
 import { SmtpSetupWizard } from '../smtp/SmtpSetupWizard';
 import { useAuth } from '../../context/AuthContext';
 import { useEffect } from 'react';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 export function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);
@@ -19,8 +20,19 @@ export function AppLayout() {
     }
   }, [user, smtpStatus, openSmtpWizard]);
 
+  useBodyScrollLock(mobileOpen);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [mobileOpen]);
+
   return (
-    <div className="flex h-screen bg-[#0B1529] overflow-hidden">
+    <div className="flex h-dvh min-h-0 bg-[#0B1529] overflow-hidden">
       <Sidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}
@@ -29,7 +41,7 @@ export function AppLayout() {
       />
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <Header onMenuClick={() => setMobileOpen(true)} />
-        <main className="flex-1 overflow-y-auto">
+        <main className="min-w-0 flex-1 overflow-y-auto overscroll-y-contain">
           {isJobAutomation ? (
             <Outlet />
           ) : (

@@ -4,10 +4,13 @@ import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 interface Props { userId: number; onClose: () => void; onUpdated: () => void; }
 
 export function EditUserModal({ userId, onClose, onUpdated }: Props) {
+  useBodyScrollLock(true);
+
   const [user, setUser] = useState<AdminUserDetail | null>(null);
   const [form, setForm] = useState({ fullName: '', mobileNumber: '', isActive: true });
   const [loading, setLoading] = useState(false);
@@ -38,11 +41,11 @@ export function EditUserModal({ userId, onClose, onUpdated }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-        className="relative bg-[#13223D] border border-[rgba(148,163,184,0.18)] rounded-2xl p-6 w-full max-w-md shadow-2xl z-10">
+        className="relative my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[rgba(148,163,184,0.18)] bg-[#13223D] p-4 shadow-2xl z-10 sm:p-6">
         <h3 className="text-lg font-semibold text-[#F1F5FF] mb-5">Edit User</h3>
         {loading ? <div className="h-32 flex items-center justify-center"><div className="w-6 h-6 border-2 border-[#2878ED] border-t-transparent rounded-full animate-spin" /></div> : (
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -60,7 +63,7 @@ export function EditUserModal({ userId, onClose, onUpdated }: Props) {
               </button>
               <span className="text-sm text-[#A5B3CC]">{form.isActive ? 'Active' : 'Inactive'}</span>
             </div>
-            <div className="flex gap-3 justify-end pt-2">
+            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
               <Button variant="secondary" size="sm" type="button" onClick={onClose}>Cancel</Button>
               <Button size="sm" type="submit" loading={saving}>Save Changes</Button>
             </div>

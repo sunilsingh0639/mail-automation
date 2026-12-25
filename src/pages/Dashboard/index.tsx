@@ -119,7 +119,7 @@ export default function Dashboard() {
         </div>
       )}
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div className="grid grid-cols-1 min-[390px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <StatCard label="Total Sent" value={stats.total} icon={<Send size={18} className="text-[#2878ED]" />} color="bg-[#2878ED]/10" loading={loading} />
         <StatCard label="Successful" value={stats.sent} icon={<CheckCircle size={18} className="text-[#22C55E]" />} color="bg-[#22C55E]/10" loading={loading} />
         <StatCard label="Pending" value={stats.pending} icon={<Clock size={18} className="text-[#F59E0B]" />} color="bg-[#F59E0B]/10" loading={loading} />
@@ -137,7 +137,7 @@ export default function Dashboard() {
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Card className="lg:col-span-2 p-5">
+        <Card className="min-w-0 lg:col-span-2 p-5">
           <h3 className="text-sm font-semibold text-[#F1F5FF] mb-4">Email Activity (Last 7 Days)</h3>
           <ResponsiveContainer width="100%" height={200}>
             <AreaChart data={chartData}>
@@ -161,7 +161,7 @@ export default function Dashboard() {
           </ResponsiveContainer>
         </Card>
 
-        <Card className="p-5">
+        <Card className="min-w-0 p-5">
           <h3 className="text-sm font-semibold text-[#F1F5FF] mb-4">Distribution</h3>
           {pieData.length > 0 ? (
             <ResponsiveContainer width="100%" height={200}>

@@ -8,6 +8,7 @@ import { StatusBadge } from '../../components/common/Badge';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { EmptyState } from '../../components/common/EmptyState';
 import type { EmailHistory, EmailStatus } from '../../types';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 const PAGE_SIZE = 15;
 
@@ -19,6 +20,7 @@ export default function EmailHistoryPage() {
   const [page, setPage] = useState(1);
   const [confirmClear, setConfirmClear] = useState(false);
   const [selected, setSelected] = useState<EmailHistory | null>(null);
+  useBodyScrollLock(!!selected || confirmClear);
 
   const load = async () => {
     const response = await emailHistoryService.list(page, PAGE_SIZE, search, statusFilter);
@@ -62,15 +64,15 @@ export default function EmailHistoryPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold text-[#F1F5FF]" style={{ fontFamily: 'Manrope, sans-serif' }}>Email History</h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="sm" icon={<RefreshCw size={14} />} onClick={load}>Refresh</Button>
           <Button variant="secondary" size="sm" icon={<Download size={14} />} onClick={exportToExcel}>Export</Button>
           <Button variant="danger" size="sm" icon={<Trash2 size={14} />} onClick={() => setConfirmClear(true)}>Clear All</Button>
         </div>
       </div>
 
-      <Card className="p-5">
-        <div className="flex flex-wrap gap-3 mb-4">
+      <Card className="min-w-0 p-3 sm:p-5">
+        <div className="flex min-w-0 flex-wrap gap-3 mb-4">
           <div className="relative flex-1 min-w-[200px]">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A5B3CC]" />
             <input
@@ -122,7 +124,7 @@ export default function EmailHistoryPage() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-[rgba(148,163,184,0.1)]">
+              <div className="flex flex-col gap-3 mt-4 pt-4 border-t border-[rgba(148,163,184,0.1)] sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-[#A5B3CC]">
                   Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length}
                 </p>
@@ -140,9 +142,9 @@ export default function EmailHistoryPage() {
 
       {/* Detail modal */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-2 sm:p-4">
           <div className="absolute inset-0 bg-black/60" onClick={() => setSelected(null)} />
-          <div className="relative bg-[#13223D] border border-[rgba(148,163,184,0.18)] rounded-2xl p-6 w-full max-w-lg shadow-2xl">
+          <div className="relative my-auto max-h-[calc(100dvh-1rem)] w-full max-w-lg overflow-y-auto bg-[#13223D] border border-[rgba(148,163,184,0.18)] rounded-2xl p-4 sm:max-h-[90dvh] sm:p-6 shadow-2xl">
             <h3 className="font-bold text-[#F1F5FF] mb-4">Email Details</h3>
             <div className="space-y-3 text-sm">
               {[

@@ -61,7 +61,7 @@ export function RecipientTable({ recipients, onChange }: RecipientTableProps) {
         <Button variant="danger" size="sm" onClick={() => onChange([])}>Clear All</Button>
       </div>
 
-      <div className="flex items-center gap-3 text-sm text-[#A5B3CC]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#A5B3CC]">
         <span>Total: <strong className="text-[#F1F5FF]">{recipients.length}</strong></span>
         <span>Valid: <strong className="text-[#22C55E]">{recipients.filter(r => r.isValid).length}</strong></span>
         <span>Invalid: <strong className="text-[#EF4444]">{recipients.filter(r => !r.isValid).length}</strong></span>
@@ -97,14 +97,14 @@ export function RecipientTable({ recipients, onChange }: RecipientTableProps) {
                       <input
                         value={editEmail}
                         onChange={e => setEditEmail(e.target.value)}
-                        className="bg-[#0B1529] border border-[#2878ED] rounded-lg px-2 py-1 text-sm text-[#F1F5FF] focus:outline-none w-48"
+                        className="w-40 max-w-[50vw] bg-[#0B1529] border border-[#2878ED] rounded-lg px-2 py-1 text-sm text-[#F1F5FF] focus:outline-none"
                         autoFocus
                       />
                       <button onClick={() => saveEdit(r.id)} className="text-[#22C55E]"><Check size={14} /></button>
                       <button onClick={() => setEditId(null)} className="text-[#EF4444]"><X size={14} /></button>
                     </div>
                   ) : (
-                    <span className={`${r.isValid ? 'text-[#F1F5FF]' : 'text-[#EF4444]'}`}>{r.email}</span>
+                    <span className={`break-all ${r.isValid ? 'text-[#F1F5FF]' : 'text-[#EF4444]'}`}>{r.email}</span>
                   )}
                   {r.validationError && <p className="text-xs text-[#EF4444]">{r.validationError}</p>}
                 </td>
@@ -121,8 +121,8 @@ export function RecipientTable({ recipients, onChange }: RecipientTableProps) {
                 </td>
                 <td className="py-2.5 px-3">
                   <div className="flex gap-1">
-                    <button onClick={() => startEdit(r)} className="p-1 text-[#A5B3CC] hover:text-[#2878ED]"><Edit2 size={14} /></button>
-                    <button onClick={() => remove(r.id)} className="p-1 text-[#A5B3CC] hover:text-[#EF4444]"><Trash2 size={14} /></button>
+                    <button aria-label={`Edit ${r.email}`} onClick={() => startEdit(r)} className="flex h-11 w-11 items-center justify-center text-[#A5B3CC] hover:text-[#2878ED]"><Edit2 size={14} /></button>
+                    <button aria-label={`Remove ${r.email}`} onClick={() => remove(r.id)} className="flex h-11 w-11 items-center justify-center text-[#A5B3CC] hover:text-[#EF4444]"><Trash2 size={14} /></button>
                   </div>
                 </td>
               </tr>

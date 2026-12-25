@@ -156,10 +156,11 @@ export default function SendMail() {
   const selectedCount = recipients.filter(r => r.isSelected && r.isValid).length;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto min-w-0 max-w-5xl space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-xl font-bold text-[#F1F5FF]" style={{ fontFamily: 'Manrope, sans-serif' }}>Send Mail</h2>
         <Button
+          className="w-full sm:w-auto"
           icon={<Send size={16} />}
           disabled={!selectedCount || isSending || !smtpStatus?.isConfigured}
           loading={isSending}
@@ -171,15 +172,15 @@ export default function SendMail() {
 
       {/* Warnings */}
       {!smtpStatus?.isConfigured && (
-        <div className="flex items-center gap-3 p-4 bg-[#EF4444]/10 border border-[#EF4444]/20 rounded-xl text-sm text-[#EF4444]">
+        <div className="flex flex-wrap items-center gap-3 p-4 bg-[#EF4444]/10 border border-[#EF4444]/20 rounded-xl text-sm text-[#EF4444]">
           <AlertCircle size={16} />
-          <span>SMTP sender is not configured.</span>
-          <button className="ml-auto underline" onClick={openSmtpWizard}>Configure SMTP</button>
+          <span className="min-w-0 flex-1">SMTP sender is not configured.</span>
+          <button className="min-h-11 underline" onClick={openSmtpWizard}>Configure SMTP</button>
         </div>
       )}
       {!resume && (
-        <div className="flex items-center gap-3 p-4 bg-[#F59E0B]/10 border border-[#F59E0B]/20 rounded-xl text-sm text-[#F59E0B]">
-          <AlertCircle size={16} /> No resume uploaded. <button className="underline" onClick={() => navigate('/resume')}>Upload resume</button>
+        <div className="flex flex-wrap items-center gap-3 p-4 bg-[#F59E0B]/10 border border-[#F59E0B]/20 rounded-xl text-sm text-[#F59E0B]">
+          <AlertCircle size={16} /> <span>No resume uploaded.</span> <button className="min-h-11 underline" onClick={() => navigate('/resume')}>Upload resume</button>
         </div>
       )}
 
@@ -195,12 +196,16 @@ export default function SendMail() {
 
       {/* Input tabs */}
       <Card className="overflow-hidden">
-        <div className="flex border-b border-[rgba(148,163,184,0.1)]">
+        <div role="tablist" aria-label="Recipient import method" className="flex max-w-full overflow-x-auto border-b border-[rgba(148,163,184,0.1)]">
           {tabs.map(t => (
             <button
               key={t.id}
+              id={`recipient-tab-${t.id}`}
+              role="tab"
+              aria-selected={tab === t.id}
+              aria-controls={`recipient-import-${t.id}`}
               onClick={() => setTab(t.id)}
-              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors ${
+              className={`flex min-h-12 flex-shrink-0 items-center gap-2 px-3 sm:px-4 py-3 text-sm font-medium transition-colors ${
                 tab === t.id
                   ? 'text-[#2878ED] border-b-2 border-[#2878ED] bg-[#2878ED]/5'
                   : 'text-[#A5B3CC] hover:text-[#F1F5FF]'
@@ -210,7 +215,7 @@ export default function SendMail() {
             </button>
           ))}
         </div>
-        <div className="p-5">
+        <div id={`recipient-import-${tab}`} role="tabpanel" aria-labelledby={`recipient-tab-${tab}`} className="min-w-0 p-3 sm:p-5">
           {tab === 'manual' && (
             <div className="space-y-3">
               <textarea
@@ -219,7 +224,7 @@ export default function SendMail() {
                 placeholder="Enter email addresses separated by commas, semicolons, or new lines..."
                 className="w-full h-32 bg-[#0B1529] border border-[rgba(148,163,184,0.18)] rounded-xl px-4 py-3 text-[#F1F5FF] placeholder-[#A5B3CC]/50 focus:outline-none focus:border-[#2878ED] resize-none text-sm"
               />
-              <Button icon={<Type size={16} />} onClick={handleManualAdd}>Add to List</Button>
+              <Button className="w-full sm:w-auto" icon={<Type size={16} />} onClick={handleManualAdd}>Add to List</Button>
             </div>
           )}
           {tab === 'ocr' && (
@@ -233,7 +238,7 @@ export default function SendMail() {
 
       {/* Recipient table */}
       {recipients.length > 0 && (
-        <Card className="p-5">
+        <Card className="min-w-0 p-3 sm:p-5">
           <h3 className="text-sm font-semibold text-[#F1F5FF] mb-4">Recipients ({recipients.length})</h3>
           <RecipientTable recipients={recipients} onChange={setRecipients} />
         </Card>

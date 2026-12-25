@@ -5,6 +5,7 @@ import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
 import { AnimatePresence, motion } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 interface Props { onClose: () => void; onCreated: () => void; }
 
@@ -21,6 +22,8 @@ function generatePassword() {
 }
 
 export function CreateUserModal({ onClose, onCreated }: Props) {
+  useBodyScrollLock(true);
+
   const [form, setForm] = useState<CreateUserPayload>({
     fullName: '', email: '', password: '', confirmPassword: '',
     mobileNumber: '', isActive: true,
@@ -60,12 +63,12 @@ export function CreateUserModal({ onClose, onCreated }: Props) {
     setForm(f => ({ ...f, [field]: value })), []);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <motion.div initial={{ opacity: 0, scale: 0.95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="relative bg-[#13223D] border border-[rgba(148,163,184,0.18)] rounded-2xl p-6 w-full max-w-lg shadow-2xl z-10 max-h-[90vh] overflow-y-auto">
+        className="relative my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-[rgba(148,163,184,0.18)] bg-[#13223D] p-4 shadow-2xl z-10 sm:p-6 sm:max-h-[90dvh]">
         <h3 className="text-lg font-semibold text-[#F1F5FF] mb-5">Create New User</h3>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input label="Full Name *" value={form.fullName} onChange={e => set('fullName', e.target.value)}
@@ -109,7 +112,7 @@ export function CreateUserModal({ onClose, onCreated }: Props) {
           <p className="text-xs text-[#A5B3CC] bg-[#0B1529] rounded-xl p-3">
             The user will be required to change their password on first login. SMTP must be configured by the user.
           </p>
-          <div className="flex gap-3 justify-end pt-2">
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
             <Button variant="secondary" size="sm" type="button" onClick={onClose}>Cancel</Button>
             <Button size="sm" type="submit" loading={loading}>Create User</Button>
           </div>

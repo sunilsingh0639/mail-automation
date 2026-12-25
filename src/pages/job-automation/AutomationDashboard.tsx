@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 
 function StatCard({ label, value, icon: Icon, color }: { label: string; value: number; icon: React.ElementType; color: string }) {
   return (
-    <div className="bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl p-4 flex items-center gap-4">
+    <div className="min-w-0 bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl p-4 flex items-center gap-3 sm:gap-4">
       <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${color}`}>
         <Icon size={18} className="text-white" />
       </div>
@@ -73,7 +73,7 @@ export default function AutomationDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-bold text-[#F1F5FF]">Automation Dashboard</h1>
           <p className="text-sm text-[#8899BB] mt-0.5">
@@ -84,20 +84,22 @@ export default function AutomationDashboardPage() {
             )}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <button
             onClick={handleRunMatching}
             disabled={running}
-            className="flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors"
+            className="flex min-h-11 w-full items-center justify-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors sm:w-auto"
           >
             <Play size={14} />
             {running ? 'Running...' : 'Run Matching'}
           </button>
           <button
             onClick={() => navigate('/job-automation/settings')}
-            className="p-2 rounded-xl bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] text-[#8899BB] hover:text-[#F1F5FF] transition-colors"
+            aria-label="Automation settings"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] text-[#8899BB] hover:text-[#F1F5FF] transition-colors sm:h-11 sm:w-11"
           >
             <Settings size={16} />
+            <span className="text-sm sm:hidden">Settings</span>
           </button>
         </div>
       </div>
@@ -123,9 +125,9 @@ export default function AutomationDashboardPage() {
           ) : (
             <div className="space-y-2">
               {data.recentHiringPosts.map(p => (
-                <div key={p.id} className="flex items-center justify-between py-2 border-b border-[rgba(148,163,184,0.06)] last:border-0">
-                  <div>
-                    <p className="text-sm text-[#F1F5FF] font-medium">{p.title}</p>
+                <div key={p.id} className="flex min-w-0 items-center justify-between gap-2 py-2 border-b border-[rgba(148,163,184,0.06)] last:border-0">
+                <div className="min-w-0">
+                  <p className="break-words text-sm text-[#F1F5FF] font-medium">{p.title}</p>
                     <p className="text-xs text-[#8899BB]">{p.companyName}</p>
                   </div>
                   <span className={`text-xs px-2 py-0.5 rounded-full ${
@@ -150,9 +152,9 @@ export default function AutomationDashboardPage() {
           ) : (
             <div className="space-y-2">
               {data.recentDiscoveredJobs.map(j => (
-                <div key={j.id} className="flex items-center justify-between py-2 border-b border-[rgba(148,163,184,0.06)] last:border-0">
-                  <div>
-                    <p className="text-sm text-[#F1F5FF] font-medium">{j.title}</p>
+                <div key={j.id} className="flex min-w-0 items-center justify-between gap-2 py-2 border-b border-[rgba(148,163,184,0.06)] last:border-0">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm text-[#F1F5FF] font-medium">{j.title}</p>
                     <p className="text-xs text-[#8899BB]">{j.companyName}</p>
                   </div>
                   <span className="text-xs px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300">
@@ -174,10 +176,10 @@ export default function AutomationDashboardPage() {
           </div>
           <div className="space-y-2">
             {data.recentApplications.map(a => (
-              <div key={a.id} className="flex items-center justify-between py-2 border-b border-[rgba(148,163,184,0.06)] last:border-0">
-                <div>
+              <div key={a.id} className="flex min-w-0 items-center justify-between gap-2 py-2 border-b border-[rgba(148,163,184,0.06)] last:border-0">
+                <div className="min-w-0">
                   <p className="text-sm text-[#F1F5FF] font-medium">{a.jobTitle}</p>
-                  <p className="text-xs text-[#8899BB]">{a.companyName} · {a.recipientEmail}</p>
+                  <p className="break-all text-xs text-[#8899BB]">{a.companyName} · {a.recipientEmail}</p>
                 </div>
                 <span className={`text-xs px-2 py-0.5 rounded-full ${
                   a.status === 'Sent' ? 'bg-green-500/20 text-green-400' :

@@ -21,7 +21,7 @@ function StatCard({ icon: Icon, label, value, color, sub }: {
   icon: React.ElementType; label: string; value: number; color: string; sub?: string;
 }) {
   return (
-    <Card className="p-5">
+    <Card className="min-w-0 p-5">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-[#A5B3CC]">{label}</p>
@@ -56,7 +56,7 @@ export default function AdminDashboard() {
 
   if (loading) return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 min-[390px]:grid-cols-2 lg:grid-cols-4 gap-4">
         {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
       </div>
     </div>
@@ -70,7 +70,7 @@ export default function AdminDashboard() {
       {/* User Stats */}
       <div>
         <h2 className="text-sm font-semibold text-[#A5B3CC] uppercase tracking-wider mb-3">User Overview</h2>
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <div className="grid grid-cols-1 min-[390px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
           <StatCard icon={Users} label="Total Users" value={stats.totalUsers} color="bg-[#2878ED]" />
           <StatCard icon={UserCheck} label="Active Users" value={stats.activeUsers} color="bg-[#22C55E]" />
           <StatCard icon={UserX} label="Inactive Users" value={stats.inactiveUsers} color="bg-[#EF4444]" />
@@ -83,7 +83,7 @@ export default function AdminDashboard() {
       {/* Email Stats */}
       <div>
         <h2 className="text-sm font-semibold text-[#A5B3CC] uppercase tracking-wider mb-3">Email Overview</h2>
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 min-[390px]:grid-cols-2 lg:grid-cols-5 gap-4">
           <StatCard icon={Mail} label="Total Emails" value={stats.totalEmails} color="bg-[#2878ED]" />
           <StatCard icon={CheckCircle} label="Successful" value={stats.successEmails} color="bg-[#22C55E]" />
           <StatCard icon={XCircle} label="Failed" value={stats.failedEmails} color="bg-[#EF4444]" />
@@ -94,7 +94,7 @@ export default function AdminDashboard() {
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="p-5">
+        <Card className="min-w-0 p-5">
           <h3 className="text-sm font-semibold text-[#F1F5FF] mb-4">Email Activity (Last 7 Days)</h3>
           <ResponsiveContainer width="100%" height={200}>
             <AreaChart data={charts.daily}>
@@ -119,7 +119,7 @@ export default function AdminDashboard() {
           </ResponsiveContainer>
         </Card>
 
-        <Card className="p-5">
+        <Card className="min-w-0 p-5">
           <h3 className="text-sm font-semibold text-[#F1F5FF] mb-4">Email Status Distribution</h3>
           <ResponsiveContainer width="100%" height={200}>
             <PieChart>
@@ -131,7 +131,7 @@ export default function AdminDashboard() {
           </ResponsiveContainer>
         </Card>
 
-        <Card className="p-5">
+        <Card className="min-w-0 p-5">
           <h3 className="text-sm font-semibold text-[#F1F5FF] mb-4">User-wise Email Activity</h3>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={charts.userActivity}>
@@ -144,7 +144,7 @@ export default function AdminDashboard() {
           </ResponsiveContainer>
         </Card>
 
-        <Card className="p-5">
+        <Card className="min-w-0 p-5">
           <h3 className="text-sm font-semibold text-[#F1F5FF] mb-4">User Registration (Last 7 Days)</h3>
           <ResponsiveContainer width="100%" height={200}>
             <AreaChart data={charts.regChart}>

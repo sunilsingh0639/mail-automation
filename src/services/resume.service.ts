@@ -15,4 +15,5 @@ export const resumeService = {
   delete: (id: number) => apiService.request<any>(`/resumes/${id}`, { method: 'DELETE' }),
   setDefault: (id: number) => apiService.request<any>(`/resumes/${id}/set-default`, { method: 'PUT' }),
   downloadUrl: (id: number) => `${apiService.API_BASE_URL}/resumes/${id}/download`,
+  previewUrl: (id: number) => `${apiService.API_BASE_URL}/resumes/${id}/preview`,
 };

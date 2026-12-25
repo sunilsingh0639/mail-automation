@@ -48,14 +48,14 @@ export default function PendingApplicationsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-bold text-[#F1F5FF]">Pending Applications</h1>
           <p className="text-sm text-[#8899BB] mt-0.5">{jobs.length} approved jobs awaiting application</p>
         </div>
         {jobs.length > 0 && (
           <button onClick={sendAll} disabled={sending !== null}
-            className="flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors">
+            className="flex min-h-11 w-full items-center justify-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors sm:w-auto">
             <Send size={14} /> Send All
           </button>
         )}
@@ -71,13 +71,13 @@ export default function PendingApplicationsPage() {
       ) : (
         <div className="space-y-3">
           {jobs.map(job => (
-            <div key={job.id} className="bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl p-4 flex items-center justify-between gap-4">
+            <div key={job.id} className="bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl p-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#F1F5FF]">{job.title}</p>
+                <p className="break-words text-sm font-semibold text-[#F1F5FF]">{job.title}</p>
                 <p className="text-xs text-[#A5B3CC]">{job.companyName}{job.location ? ` · ${job.location}` : ''}</p>
-                <p className="text-xs text-[#8899BB] mt-0.5">{job.contactEmail || <span className="text-red-400">No contact email</span>}</p>
+                <p className="break-all text-xs text-[#8899BB] mt-0.5">{job.contactEmail || <span className="text-red-400">No contact email</span>}</p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
                 <span className="text-xs px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300">{job.matchScore}% match</span>
                 <button onClick={() => send(job)} disabled={sending === job.id || !job.contactEmail}
                   className="flex items-center gap-1 px-3 py-1.5 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-lg text-xs font-medium transition-colors">

@@ -23,7 +23,7 @@ export default function ResumeManagement() {
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -36,14 +36,6 @@ export default function ResumeManagement() {
       } : null);
     }).catch(() => setResume(null));
   }, []);
-
-  useEffect(() => {
-    if (resume?.id && resume.fileType === 'application/pdf') {
-      setPreviewUrl(resumeService.downloadUrl(resume.id));
-    } else {
-      setPreviewUrl(null);
-    }
-  }, [resume]);
 
   const handleFile = async (file: File) => {
     if (!ALLOWED_TYPES.includes(file.type)) {
@@ -65,6 +57,7 @@ export default function ResumeManagement() {
         fileBlob: file, version: r.version, isActive: r.isActive,
         uploadedAt: new Date(r.uploadedAt), updatedAt: new Date(r.updatedDate),
       });
+      setPreviewOpen(false);
       toast.success('Resume uploaded successfully!');
     } catch {
       toast.error('Failed to upload resume');
@@ -98,7 +91,7 @@ export default function ResumeManagement() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="mx-auto min-w-0 max-w-4xl space-y-6">
       <h2 className="text-xl font-bold text-[#F1F5FF]" style={{ fontFamily: 'Manrope, sans-serif' }}>Resume Management</h2>
 
       {/* Upload Area */}
@@ -108,7 +101,7 @@ export default function ResumeManagement() {
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
       >
-        <div className="p-10 text-center">
+        <div className="p-5 text-center sm:p-10">
           <motion.div
             animate={{ scale: dragging ? 1.05 : 1 }}
             className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#2878ED]/20 to-[#10B9D4]/20 flex items-center justify-center border border-[#2878ED]/20"
@@ -139,14 +132,14 @@ export default function ResumeManagement() {
       {/* Current Resume */}
       {resume ? (
         <Card className="p-5">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3 sm:gap-4">
               <div className="p-3 bg-[#2878ED]/10 rounded-xl">
                 <FileText size={24} className="text-[#2878ED]" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <p className="font-semibold text-[#F1F5FF]">{resume.fileName}</p>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="break-all font-semibold text-[#F1F5FF]">{resume.fileName}</p>
                   <span className="flex items-center gap-1 text-xs text-[#22C55E]">
                     <CheckCircle size={12} /> Active
                   </span>
@@ -162,19 +155,19 @@ export default function ResumeManagement() {
                 </div>
               </div>
             </div>
-            <div className="flex gap-2 flex-shrink-0">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:flex-shrink-0">
               {resume.fileType === 'application/pdf' && (
-                <Button variant="secondary" size="sm" icon={<Eye size={14} />} onClick={() => window.open(previewUrl!, '_blank')}>Preview</Button>
+                <Button className="w-full sm:w-auto" variant="secondary" size="sm" icon={<Eye size={14} />} onClick={() => setPreviewOpen(p => !p)}>Preview</Button>
               )}
-              <Button variant="secondary" size="sm" icon={<Download size={14} />} onClick={handleDownload}>Download</Button>
-              <Button variant="secondary" size="sm" icon={<RefreshCw size={14} />} onClick={() => fileRef.current?.click()}>Replace</Button>
-              <Button variant="danger" size="sm" icon={<Trash2 size={14} />} onClick={() => setConfirmDelete(true)}>Delete</Button>
+              <Button className="w-full sm:w-auto" variant="secondary" size="sm" icon={<Download size={14} />} onClick={handleDownload}>Download</Button>
+              <Button className="w-full sm:w-auto" variant="secondary" size="sm" icon={<RefreshCw size={14} />} onClick={() => fileRef.current?.click()}>Replace</Button>
+              <Button className="w-full sm:w-auto" variant="danger" size="sm" icon={<Trash2 size={14} />} onClick={() => setConfirmDelete(true)}>Delete</Button>
             </div>
           </div>
 
-          {previewUrl && (
+          {previewOpen && resume.fileType === 'application/pdf' && (
             <div className="mt-4 rounded-xl overflow-hidden border border-[rgba(148,163,184,0.18)]">
-              <iframe src={previewUrl} className="w-full h-[500px]" title="Resume Preview" />
+              <iframe src={resumeService.previewUrl(resume.id)} className="w-full h-[55vh] min-h-72 sm:h-[500px]" title="Resume Preview" />
             </div>
           )}
         </Card>

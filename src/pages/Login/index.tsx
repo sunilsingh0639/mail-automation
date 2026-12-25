@@ -31,8 +31,8 @@ export default function Login() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[#0B1529] px-4 py-10">
-      <section className="w-full max-w-md rounded-2xl border border-[rgba(148,163,184,0.18)] bg-[#13223D] p-7 shadow-2xl sm:p-9">
+    <main className="flex min-h-dvh items-center justify-center bg-[#0B1529] px-3 py-6 sm:px-4 sm:py-10">
+      <section className="w-full max-w-md rounded-2xl border border-[rgba(148,163,184,0.18)] bg-[#13223D] p-5 shadow-2xl sm:p-9">
         <div className="mb-7 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#2878ED]/15 text-[#2878ED]">
             <Mail size={22} />

@@ -32,8 +32,8 @@ export default function ChangePassword() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[#0B1529] px-4 py-10">
-      <section className="w-full max-w-md rounded-2xl border border-[rgba(148,163,184,0.18)] bg-[#13223D] p-7 shadow-2xl">
+    <main className="flex min-h-dvh items-center justify-center bg-[#0B1529] px-3 py-6 sm:px-4 sm:py-10">
+      <section className="w-full max-w-md rounded-2xl border border-[rgba(148,163,184,0.18)] bg-[#13223D] p-5 shadow-2xl sm:p-7">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F59E0B]/15 text-[#F59E0B]">
             <KeyRound size={22} />
@@ -42,7 +42,7 @@ export default function ChangePassword() {
           <p className="mt-2 text-sm text-[#A5B3CC]">
             Your account requires a password change before you can continue.
           </p>
-          <p className="mt-1 text-xs text-[#A5B3CC]">Signed in as: <span className="text-[#F1F5FF]">{user?.email}</span></p>
+          <p className="mt-1 break-all text-xs text-[#A5B3CC]">Signed in as: <span className="text-[#F1F5FF]">{user?.email}</span></p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input label="Current (Temporary) Password" type="password" value={form.currentPassword}
