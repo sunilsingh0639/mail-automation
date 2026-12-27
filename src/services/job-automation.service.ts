@@ -2,10 +2,17 @@ import { apiService } from './api.service';
 import type {
   AutomationDashboard, AutomationSettings, AutomationLog,
   DiscoveredJob, HiringPost, JobApplication, JobPreference, PagedResult,
-  AdminAutomationUserSummary
+  AdminAutomationUserSummary, JobProvider
 } from '../types/job-automation';
 
 const BASE = '/job-automation';
+interface ProviderDiscoveryResult {
+  success: boolean;
+  jobsAdded: number;
+  duplicatesSkipped: number;
+  errorMessage?: string;
+  httpStatusCode?: number;
+}
 
 interface ApiResponse<T> { success: boolean; message: string; data: T; }
 
@@ -46,6 +53,15 @@ export const jobAutomationService = {
 
   // Dashboard
   getDashboard: () => get<AutomationDashboard>(`${BASE}/dashboard`),
+  getProviders: () => get<JobProvider[]>(`${BASE}/providers`),
+  connectProvider: (key: string, accountLabel?: string) =>
+    post<ProviderDiscoveryResult | null>(`${BASE}/providers/${encodeURIComponent(key)}/connect`, { accountLabel }),
+  disconnectProvider: (key: string) =>
+    post<object>(`${BASE}/providers/${encodeURIComponent(key)}/disconnect`),
+  discoverJobs: () =>
+    post<ProviderDiscoveryResult>(`${BASE}/discover`),
+  runNow: () =>
+    post<{ jobsMatched: number; newDiscoveries: number }>(`${BASE}/run-now`),
 
   // Preferences
   getPreferences: () => get<JobPreference | null>(`${BASE}/preferences`),

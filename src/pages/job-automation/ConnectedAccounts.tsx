@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link2, Info, FileSpreadsheet, Image, Globe, CheckCircle, ArrowRight, X } from 'lucide-react';
 import { jobAutomationService } from '../../services/job-automation.service';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import type { JobProvider } from '../../types/job-automation';
+import { apiService } from '../../services/api.service';
 
 interface UrlFetchResult {
   sourceUrl: string;
@@ -18,6 +20,9 @@ interface UrlFetchResult {
 
 export default function ConnectedAccountsPage() {
   const navigate = useNavigate();
+  const [providers, setProviders] = useState<JobProvider[]>([]);
+  const [providerAction, setProviderAction] = useState<string | null>(null);
+  const [discovering, setDiscovering] = useState(false);
   const [urlInput, setUrlInput] = useState('');
   const [fetching, setFetching] = useState(false);
   const [fetchResult, setFetchResult] = useState<UrlFetchResult | null>(null);
@@ -28,6 +33,77 @@ export default function ConnectedAccountsPage() {
   const [jobType, setJobType] = useState('');
   const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    jobAutomationService.getProviders()
+      .then(setProviders)
+      .catch(() => toast.error('Failed to load job providers'));
+  }, []);
+
+  const toggleProvider = async (provider: JobProvider) => {
+    setProviderAction(provider.key);
+    if (provider.key === 'LinkedIn') {
+      if (provider.connected) {
+        try {
+          await fetch(`${apiService.API_BASE_URL}/job-platforms/linkedin/disconnect`, {
+            method: 'POST',
+            credentials: 'include'
+          });
+          toast.success('LinkedIn disconnected');
+          setProviders(await jobAutomationService.getProviders());
+        } catch (e: any) {
+          toast.error(e.message || 'LinkedIn disconnect failed');
+        } finally {
+          setProviderAction(null);
+        }
+      } else {
+        window.location.href = `${apiService.API_BASE_URL}/job-platforms/linkedin/start`;
+      }
+      return;
+    }
+    try {
+      if (provider.connected) {
+        await jobAutomationService.disconnectProvider(provider.key);
+        toast.success(`${provider.name} disconnected`);
+      } else {
+        const requiresBoardIdentifier = provider.key === 'Greenhouse' || provider.key === 'Lever';
+        const accountLabel = requiresBoardIdentifier
+          ? window.prompt(
+              provider.key === 'Greenhouse'
+                ? 'Enter Greenhouse board identifier(s), separated by commas'
+                : 'Enter Lever company/site identifier(s), separated by commas')
+          : undefined;
+        if (requiresBoardIdentifier && !accountLabel?.trim())
+          return;
+        const result = await jobAutomationService.connectProvider(provider.key, accountLabel || undefined);
+        toast.success(provider.key === 'JSearch'
+          ? `JSearch connected; ${result?.jobsAdded ?? 0} jobs synchronized`
+          : `${provider.name} connected and synchronized`);
+      }
+      setProviders(await jobAutomationService.getProviders());
+    } catch (e: any) {
+      try { setProviders(await jobAutomationService.getProviders()); } catch { /* retain the action error */ }
+      toast.error(e.message || 'Provider action failed');
+    } finally {
+      setProviderAction(null);
+    }
+  };
+
+  const discover = async () => {
+    setDiscovering(true);
+    try {
+      const result = await jobAutomationService.discoverJobs();
+      await jobAutomationService.getProviders().then(setProviders);
+      if (result.success)
+        toast.success(`${result.jobsAdded} jobs discovered; ${result.duplicatesSkipped} duplicates skipped`);
+      else
+        toast.error(result.errorMessage || 'Job discovery failed');
+    } catch (e: any) {
+      toast.error(e.message || 'Discovery failed');
+    } finally {
+      setDiscovering(false);
+    }
+  };
 
   const handleFetch = async () => {
     if (!urlInput.trim()) return toast.error('Enter a URL first');
@@ -95,6 +171,68 @@ export default function ConnectedAccountsPage() {
           All available import methods are listed below. Job matching and automated application
           sending work fully with manually imported posts.
         </p>
+      </div>
+
+      <div className="min-w-0 space-y-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-sm font-semibold text-[#F1F5FF]">Job Source Providers</h2>
+            <p className="text-xs text-[#8899BB] mt-0.5">Capabilities reflect available integrations and platform restrictions.</p>
+          </div>
+          <button
+            onClick={discover}
+            disabled={discovering}
+            className="flex min-h-11 items-center justify-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium"
+          >
+            <Globe size={14} /> {discovering ? 'Discovering...' : 'Discover Jobs'}
+          </button>
+        </div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {providers.map(provider => (
+            <div key={provider.key} className="bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl p-4 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[#F1F5FF]">{provider.name}</p>
+                  <p className="text-xs text-[#8899BB]">{provider.authenticationMethod}</p>
+                </div>
+                <span className={`text-xs px-2 py-0.5 rounded-full ${
+                  provider.connected ? 'bg-green-500/20 text-green-400' : 'bg-[#13223D] text-[#8899BB]'
+                }`}>{provider.connected ? 'Connected' : 'Disconnected'}</span>
+              </div>
+              <p className="text-xs text-yellow-300">{provider.capabilityStatus}</p>
+              <div className="flex flex-wrap gap-1 text-xs">
+                {provider.jobDiscovery && <span className="px-2 py-1 rounded bg-blue-500/10 text-blue-300">Job discovery</span>}
+                {provider.assistedApplication && <span className="px-2 py-1 rounded bg-violet-500/10 text-violet-300">Assisted</span>}
+                {provider.directApplication && <span className="px-2 py-1 rounded bg-green-500/10 text-green-300">Direct apply</span>}
+              </div>
+              {provider.key === 'LinkedIn' && (
+                <div className="grid grid-cols-2 gap-1 text-xs">
+                  <span className={provider.accountConnected ? 'text-green-400' : 'text-[#8899BB]'}>
+                    Account: {provider.accountConnected ? 'Connected' : 'Not connected'}
+                  </span>
+                  <span className={provider.profileAuthorized ? 'text-green-400' : 'text-[#8899BB]'}>
+                    Profile: {provider.profileAuthorized ? 'Authorized' : 'Not authorized'}
+                  </span>
+                  <span className={provider.jobDiscoveryEnabled ? 'text-green-400' : 'text-[#8899BB]'}>
+                    Discovery: {provider.jobDiscoveryEnabled ? 'Enabled' : 'Not enabled'}
+                  </span>
+                  <span className={provider.applicationSubmissionAuthorized ? 'text-green-400' : 'text-[#8899BB]'}>
+                    Applications: {provider.applicationSubmissionAuthorized ? 'Authorized' : 'Not authorized'}
+                  </span>
+                </div>
+              )}
+              {provider.errorMessage && <p className="text-xs text-red-400 break-words">{provider.errorMessage}</p>}
+              {provider.lastSyncDate && <p className="text-xs text-[#8899BB]">Last sync: {new Date(provider.lastSyncDate).toLocaleString()}</p>}
+              <button
+                onClick={() => toggleProvider(provider)}
+                disabled={providerAction === provider.key}
+                className="min-h-11 w-full px-3 py-2 rounded-xl border border-[rgba(148,163,184,0.15)] text-xs font-medium text-[#A5B3CC] hover:text-white disabled:opacity-50"
+              >
+                {providerAction === provider.key ? 'Please wait...' : provider.connected ? 'Disconnect' : 'Connect'}
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* URL Fetch Wizard */}

@@ -7,6 +7,7 @@ export interface JobPreference {
   jobTypes: string[];
   minExperienceYears: number;
   maxExperienceYears: number;
+  countryCode: string;
   autoApplyEnabled: boolean;
   dailyApplicationLimit: number;
 }
@@ -35,6 +36,14 @@ export interface DiscoveredJob {
   description?: string;
   contactEmail?: string;
   sourceUrl?: string;
+  sourceProvider?: string;
+  externalJobId?: string;
+  companyLogo?: string;
+  city?: string;
+  country?: string;
+  publisher?: string;
+  isRemote?: boolean;
+  publishedDate?: string;
   matchScore: number;
   matchReasons: string[];
   status: string;
@@ -109,4 +118,23 @@ export interface AdminAutomationUserSummary {
   totalApplications: number;
   sentApplications: number;
   lastActivityDate?: string;
+}
+
+export interface JobProvider {
+  key: string;
+  name: string;
+  capabilityStatus: string;
+  authenticationMethod: string;
+  jobDiscovery: boolean;
+  hiringPostDiscovery: boolean;
+  directApplication: boolean;
+  assistedApplication: boolean;
+  connected: boolean;
+  accountLabel?: string;
+  errorMessage?: string;
+  lastSyncDate?: string;
+  profileAuthorized: boolean;
+  jobDiscoveryEnabled: boolean;
+  applicationSubmissionAuthorized: boolean;
+  accountConnected: boolean;
 }

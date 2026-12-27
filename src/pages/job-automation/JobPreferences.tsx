@@ -44,7 +44,7 @@ function TagInput({ label, values, onChange, placeholder }: {
 const DEFAULT_PREF: Omit<JobPreference, 'id'> = {
   jobTitles: [], locations: [], keywords: [], excludeKeywords: [],
   jobTypes: [], minExperienceYears: 0, maxExperienceYears: 10,
-  autoApplyEnabled: false, dailyApplicationLimit: 10
+  countryCode: 'in', autoApplyEnabled: false, dailyApplicationLimit: 10
 };
 
 export default function JobPreferencesPage() {
@@ -119,6 +119,20 @@ export default function JobPreferencesPage() {
               onChange={e => setPref(p => ({ ...p, maxExperienceYears: +e.target.value }))}
               className="w-full bg-[#0A1628] border border-[rgba(148,163,184,0.15)] rounded-xl px-3 py-2 text-sm text-[#F1F5FF] focus:outline-none focus:border-violet-500" />
           </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-[#A5B3CC] mb-2">Country Code</label>
+          <input
+            type="text"
+            maxLength={2}
+            autoCapitalize="characters"
+            value={pref.countryCode}
+            onChange={e => setPref(p => ({ ...p, countryCode: e.target.value.toLowerCase() }))}
+            placeholder="in"
+            className="w-full bg-[#0A1628] border border-[rgba(148,163,184,0.15)] rounded-xl px-3 py-2 text-sm text-[#F1F5FF] focus:outline-none focus:border-violet-500"
+          />
+          <p className="text-xs text-[#8899BB] mt-1">Use a two-letter ISO country code; for example, in or us.</p>
         </div>
 
         <div>

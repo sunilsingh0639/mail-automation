@@ -35,8 +35,9 @@ export default function AutomationDashboardPage() {
   const handleRunMatching = async () => {
     setRunning(true);
     try {
-      const result = await jobAutomationService.runMatching();
-      toast.success(`Matching complete: ${result.newDiscoveries} new jobs discovered`);
+      await jobAutomationService.discoverJobs();
+      const result = await jobAutomationService.runNow();
+      toast.success(`Automation run complete: ${result.newDiscoveries} new jobs discovered`);
       const updated = await jobAutomationService.getDashboard();
       setData(updated);
     } catch (e: any) {

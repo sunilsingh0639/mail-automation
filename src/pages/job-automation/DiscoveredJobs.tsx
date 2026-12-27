@@ -78,6 +78,15 @@ export default function DiscoveredJobsPage() {
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
+                    {job.companyLogo && (
+                      <img
+                        src={job.companyLogo}
+                        alt=""
+                        loading="lazy"
+                        className="h-8 w-8 rounded-md bg-white/5 object-contain"
+                        onError={e => { e.currentTarget.hidden = true; }}
+                      />
+                    )}
                     <h3 className="break-words text-sm font-semibold text-[#F1F5FF]">{job.title}</h3>
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                       job.matchScore >= 70 ? 'bg-green-500/20 text-green-400' :
@@ -92,6 +101,13 @@ export default function DiscoveredJobsPage() {
                     }`}>{job.status}</span>
                   </div>
                   <p className="text-xs text-[#A5B3CC]">{job.companyName}{job.location ? ` · ${job.location}` : ''}</p>
+                  {(job.publisher || job.isRemote === true || job.publishedDate) && (
+                    <p className="text-xs text-[#8899BB] mt-1">
+                      {[job.publisher, job.isRemote === true ? 'Remote' : null,
+                        job.publishedDate ? new Date(job.publishedDate).toLocaleDateString() : null]
+                        .filter(Boolean).join(' · ')}
+                    </p>
+                  )}
                   {job.contactEmail && <p className="break-all text-xs text-[#8899BB] mt-0.5">{job.contactEmail}</p>}
                   {job.matchReasons.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2">
@@ -103,9 +119,10 @@ export default function DiscoveredJobsPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-1 sm:flex-shrink-0">
                   {job.sourceUrl && (
-                    <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open source for ${job.title}`}
-                      className="flex h-11 w-11 items-center justify-center rounded-lg text-[#8899BB] hover:text-[#F1F5FF] hover:bg-[#13223D] transition-colors">
-                      <ExternalLink size={13} />
+                    <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer"
+                      aria-label={`Apply on the employer or publisher site for ${job.title}`}
+                      className="flex min-h-11 items-center justify-center gap-1 px-2.5 rounded-lg text-[#A5B3CC] hover:text-[#F1F5FF] hover:bg-[#13223D] transition-colors text-xs">
+                      <ExternalLink size={13} /> Apply on site
                     </a>
                   )}
                   {job.status === 'Pending' && (
