@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LayoutDashboard, Mail, FileText, Send, History, Settings, X, ChevronLeft, ChevronRight, Zap } from 'lucide-react';
 import { jobAutomationService } from '../../services/job-automation.service';
+import { useAuth } from '../../context/AuthContext';
 
 const BASE_NAV_ITEMS = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard, isJobAutomation: false },
@@ -96,6 +97,7 @@ function NavItem({ item, collapsed, onNavigate }: { item: NavItemType; collapsed
 
 export function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile }: SidebarProps) {
   const [jobAutoEnabled, setJobAutoEnabled] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     jobAutomationService.getFeatureStatus()
@@ -103,7 +105,7 @@ export function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile
       .catch(() => setJobAutoEnabled(false));
   }, []);
 
-  const navItems = jobAutoEnabled
+  const navItems = jobAutoEnabled && user?.smartJobAutomationEnabled
     ? [...BASE_NAV_ITEMS, JOB_AUTO_ITEM]
     : BASE_NAV_ITEMS;
 

@@ -143,7 +143,7 @@ export default function UserManagement() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-[rgba(148,163,184,0.1)]">
-                {['#', 'Full Name', 'Email', 'Mobile', 'Status', 'SMTP', 'Resume', 'Emails', 'Created', 'Last Login', 'Actions'].map(h => (
+                {['#', 'Full Name', 'Email', 'Mobile', 'Status', 'Smart Job Automation', 'SMTP', 'Resume', 'Emails', 'Created', 'Last Login', 'Actions'].map(h => (
                   <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-[#A5B3CC] uppercase tracking-wider whitespace-nowrap">{h}</th>
                 ))}
               </tr>
@@ -167,6 +167,7 @@ export default function UserManagement() {
                   <td className="px-4 py-3 text-[#A5B3CC] whitespace-nowrap">{u.email}</td>
                   <td className="px-4 py-3 text-[#A5B3CC]">{u.mobileNumber || '—'}</td>
                   <td className="px-4 py-3"><Badge variant={u.isActive ? 'success' : 'error'}>{u.isActive ? 'Active' : 'Inactive'}</Badge></td>
+                  <td className="px-4 py-3"><Badge variant={u.smartJobAutomationEnabled ? 'success' : 'default'}>{u.smartJobAutomationEnabled ? 'Enabled' : 'Disabled'}</Badge></td>
                   <td className="px-4 py-3"><SmtpBadge status={u.smtpStatus} /></td>
                   <td className="px-4 py-3"><Badge variant={u.hasResume ? 'success' : 'default'}>{u.hasResume ? 'Yes' : 'No'}</Badge></td>
                   <td className="px-4 py-3 text-[#A5B3CC]">

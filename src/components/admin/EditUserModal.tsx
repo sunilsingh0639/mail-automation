@@ -12,7 +12,7 @@ export function EditUserModal({ userId, onClose, onUpdated }: Props) {
   useBodyScrollLock(true);
 
   const [user, setUser] = useState<AdminUserDetail | null>(null);
-  const [form, setForm] = useState({ fullName: '', mobileNumber: '', isActive: true });
+  const [form, setForm] = useState({ fullName: '', mobileNumber: '', isActive: true, smartJobAutomationEnabled: false });
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -20,7 +20,7 @@ export function EditUserModal({ userId, onClose, onUpdated }: Props) {
     setLoading(true);
     adminService.getUser(userId).then(res => {
       setUser(res.data);
-      setForm({ fullName: res.data.fullName, mobileNumber: res.data.mobileNumber ?? '', isActive: res.data.isActive });
+      setForm({ fullName: res.data.fullName, mobileNumber: res.data.mobileNumber ?? '', isActive: res.data.isActive, smartJobAutomationEnabled: res.data.smartJobAutomationEnabled });
     }).catch(() => toast.error('Failed to load user.')).finally(() => setLoading(false));
   }, [userId]);
 
@@ -29,7 +29,7 @@ export function EditUserModal({ userId, onClose, onUpdated }: Props) {
     if (!form.fullName.trim()) { toast.error('Full name is required.'); return; }
     setSaving(true);
     try {
-      await adminService.updateUser(userId, { fullName: form.fullName, mobileNumber: form.mobileNumber || undefined, isActive: form.isActive });
+      await adminService.updateUser(userId, { fullName: form.fullName, mobileNumber: form.mobileNumber || undefined, isActive: form.isActive, smartJobAutomationEnabled: form.smartJobAutomationEnabled });
       toast.success('User updated.');
       onUpdated();
       onClose();
@@ -62,6 +62,14 @@ export function EditUserModal({ userId, onClose, onUpdated }: Props) {
                 <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${form.isActive ? 'translate-x-5' : ''}`} />
               </button>
               <span className="text-sm text-[#A5B3CC]">{form.isActive ? 'Active' : 'Inactive'}</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <label className="text-sm font-medium text-[#A5B3CC]">Smart Job Automation Access</label>
+              <button type="button" onClick={() => setForm(f => ({ ...f, smartJobAutomationEnabled: !f.smartJobAutomationEnabled }))}
+                className={`relative w-11 h-6 rounded-full transition-colors ${form.smartJobAutomationEnabled ? 'bg-[#2878ED]' : 'bg-[#A5B3CC]/30'}`}>
+                <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${form.smartJobAutomationEnabled ? 'translate-x-5' : ''}`} />
+              </button>
+              <span className="text-sm text-[#A5B3CC]">{form.smartJobAutomationEnabled ? 'Enabled' : 'Disabled'}</span>
             </div>
             <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
               <Button variant="secondary" size="sm" type="button" onClick={onClose}>Cancel</Button>

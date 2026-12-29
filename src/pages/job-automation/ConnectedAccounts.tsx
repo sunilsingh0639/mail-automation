@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link2, Info, FileSpreadsheet, Image, Globe, CheckCircle, ArrowRight, X } from 'lucide-react';
+import { Link2, Info, FileSpreadsheet, Image, Globe, CheckCircle, ArrowRight, X, Eye, EyeOff } from 'lucide-react';
 import { jobAutomationService } from '../../services/job-automation.service';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -33,6 +33,18 @@ export default function ConnectedAccountsPage() {
   const [jobType, setJobType] = useState('');
   const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
+  const [jsearchOpen, setJsearchOpen] = useState(false);
+  const [jsearchKey, setJsearchKey] = useState('');
+  const [jsearchHost, setJsearchHost] = useState('jsearch.p.rapidapi.com');
+  const [jsearchMasked, setJsearchMasked] = useState('');
+  const [jsearchConfigured, setJsearchConfigured] = useState(false);
+  const [jsearchConnected, setJsearchConnected] = useState(false);
+  const [showJsearchKey, setShowJsearchKey] = useState(false);
+  const [jsearchBusy, setJsearchBusy] = useState(false);
+  const [setupProvider, setSetupProvider] = useState<JobProvider | null>(null);
+  const [setupInput, setSetupInput] = useState('');
+  const [setupBusy, setSetupBusy] = useState(false);
+  const [preferencesRequired, setPreferencesRequired] = useState(false);
 
   useEffect(() => {
     jobAutomationService.getProviders()
@@ -42,22 +54,44 @@ export default function ConnectedAccountsPage() {
 
   const toggleProvider = async (provider: JobProvider) => {
     setProviderAction(provider.key);
+    if (provider.key === 'JSearch') {
+      setJsearchOpen(true);
+      try {
+        const config = await jobAutomationService.getJSearchConfiguration();
+        setJsearchConfigured(config?.configured ?? false);
+        setJsearchConnected(config?.connected ?? false);
+        setJsearchMasked(config?.apiKeyMasked || '');
+        setJsearchHost(config?.host || 'jsearch.p.rapidapi.com');
+        setJsearchKey('');
+      } catch (e: any) {
+        toast.error(e.message || 'Failed to load JSearch configuration');
+        setJsearchConfigured(false);
+        setJsearchConnected(false);
+        setJsearchMasked('');
+        setJsearchHost('jsearch.p.rapidapi.com');
+      } finally {
+        setProviderAction(null);
+      }
+      return;
+    }
+    if (!provider.connected) {
+      setSetupProvider(provider);
+      setSetupInput('');
+      setProviderAction(null);
+      return;
+    }
     if (provider.key === 'LinkedIn') {
-      if (provider.connected) {
-        try {
-          await fetch(`${apiService.API_BASE_URL}/job-platforms/linkedin/disconnect`, {
-            method: 'POST',
-            credentials: 'include'
-          });
-          toast.success('LinkedIn disconnected');
-          setProviders(await jobAutomationService.getProviders());
-        } catch (e: any) {
-          toast.error(e.message || 'LinkedIn disconnect failed');
-        } finally {
-          setProviderAction(null);
-        }
-      } else {
-        window.location.href = `${apiService.API_BASE_URL}/job-platforms/linkedin/start`;
+      try {
+        await fetch(`${apiService.API_BASE_URL}/job-platforms/linkedin/disconnect`, {
+          method: 'POST',
+          credentials: 'include'
+        });
+        toast.success('LinkedIn disconnected');
+        setProviders(await jobAutomationService.getProviders());
+      } catch (e: any) {
+        toast.error(e.message || 'LinkedIn disconnect failed');
+      } finally {
+        setProviderAction(null);
       }
       return;
     }
@@ -66,19 +100,8 @@ export default function ConnectedAccountsPage() {
         await jobAutomationService.disconnectProvider(provider.key);
         toast.success(`${provider.name} disconnected`);
       } else {
-        const requiresBoardIdentifier = provider.key === 'Greenhouse' || provider.key === 'Lever';
-        const accountLabel = requiresBoardIdentifier
-          ? window.prompt(
-              provider.key === 'Greenhouse'
-                ? 'Enter Greenhouse board identifier(s), separated by commas'
-                : 'Enter Lever company/site identifier(s), separated by commas')
-          : undefined;
-        if (requiresBoardIdentifier && !accountLabel?.trim())
-          return;
-        const result = await jobAutomationService.connectProvider(provider.key, accountLabel || undefined);
-        toast.success(provider.key === 'JSearch'
-          ? `JSearch connected; ${result?.jobsAdded ?? 0} jobs synchronized`
-          : `${provider.name} connected and synchronized`);
+        const result = await jobAutomationService.connectProvider(provider.key);
+        toast.success(`${provider.name} connected and synchronized`);
       }
       setProviders(await jobAutomationService.getProviders());
     } catch (e: any) {
@@ -89,17 +112,77 @@ export default function ConnectedAccountsPage() {
     }
   };
 
+  const saveProviderSetup = async () => {
+    if (!setupProvider) return;
+    if (!['Greenhouse', 'Lever'].includes(setupProvider.key) || setupInput.trim()) {
+      setSetupBusy(true);
+      try {
+        await jobAutomationService.connectProvider(
+          setupProvider.key,
+          ['Greenhouse', 'Lever'].includes(setupProvider.key) ? setupInput.trim() : undefined);
+        toast.success(`${setupProvider.name} configuration saved`);
+        setSetupProvider(null);
+        setProviders(await jobAutomationService.getProviders());
+      } catch (e: any) {
+        toast.error(e.message || 'Provider configuration failed');
+      } finally {
+        setSetupBusy(false);
+      }
+    } else {
+      toast.error(`Enter one or more ${setupProvider.key} identifiers`);
+    }
+  };
+
+  const testJSearch = async () => {
+    if (!jsearchKey.trim()) return toast.error('Enter the RapidAPI key');
+    if (jsearchHost.trim().toLowerCase() !== 'jsearch.p.rapidapi.com')
+      return toast.error('Host must be jsearch.p.rapidapi.com');
+    setJsearchBusy(true);
+    try {
+      await jobAutomationService.testJSearchConfiguration(jsearchKey.trim(), jsearchHost.trim());
+      toast.success('JSearch connection verified');
+    } catch (e: any) {
+      toast.error(e.message || 'JSearch verification failed');
+    } finally {
+      setJsearchBusy(false);
+    }
+  };
+
+  const saveJSearch = async () => {
+    if (!jsearchKey.trim() && !jsearchConfigured) return toast.error('Enter the RapidAPI key');
+    if (jsearchHost.trim().toLowerCase() !== 'jsearch.p.rapidapi.com')
+      return toast.error('Host must be jsearch.p.rapidapi.com');
+    setJsearchBusy(true);
+    try {
+      await jobAutomationService.saveJSearchConfiguration(jsearchKey.trim(), jsearchHost.trim());
+      toast.success('JSearch configuration saved');
+      setJsearchOpen(false);
+      setProviders(await jobAutomationService.getProviders());
+    } catch (e: any) {
+      toast.error(e.message || 'JSearch save failed');
+    } finally {
+      setJsearchBusy(false);
+    }
+  };
+
   const discover = async () => {
     setDiscovering(true);
+    setPreferencesRequired(false);
     try {
       const result = await jobAutomationService.discoverJobs();
       await jobAutomationService.getProviders().then(setProviders);
       if (result.success)
         toast.success(`${result.jobsAdded} jobs discovered; ${result.duplicatesSkipped} duplicates skipped`);
-      else
-        toast.error(result.errorMessage || 'Job discovery failed');
+      else {
+        const message = result.errorMessage || 'Job discovery failed';
+        setPreferencesRequired(/preferences|job title|keyword/i.test(message));
+        toast.error(message);
+      }
     } catch (e: any) {
-      toast.error(e.message || 'Discovery failed');
+      const message = e?.message || 'Discovery failed';
+      const needsPreferences = /preferences|job title|keyword/i.test(message);
+      setPreferencesRequired(needsPreferences);
+      toast.error(message);
     } finally {
       setDiscovering(false);
     }
@@ -173,6 +256,22 @@ export default function ConnectedAccountsPage() {
         </p>
       </div>
 
+      {preferencesRequired && (
+        <div className="flex flex-col gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-medium text-amber-300">Job Preferences are required for discovery.</p>
+            <p className="mt-1 text-xs text-amber-200/80">Configure at least one job title or keyword, then retry Discover Jobs.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/job-automation/preferences')}
+            className="min-h-11 rounded-xl bg-violet-600 px-4 text-sm font-medium text-white"
+          >
+            Configure Job Preferences
+          </button>
+        </div>
+      )}
+
       <div className="min-w-0 space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -234,6 +333,145 @@ export default function ConnectedAccountsPage() {
           ))}
         </div>
       </div>
+
+      {setupProvider && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl border border-violet-500/30 bg-[#0F1E35] p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold text-[#F1F5FF]">{setupProvider.name} Setup</h2>
+                <p className="mt-1 text-xs text-[#8899BB]">Status: {setupProvider.connected ? 'Connected' : 'Not Configured'}</p>
+              </div>
+              <button type="button" onClick={() => setSetupProvider(null)} className="text-[#8899BB] hover:text-white" aria-label="Close"><X size={18} /></button>
+            </div>
+
+            {setupProvider.key === 'LinkedIn' && (
+              <div className="mt-4 space-y-3 text-xs text-[#A5B3CC]">
+                <p>Connect your own LinkedIn account through the CareerMailer OAuth application.</p>
+                <ol className="list-decimal space-y-1 pl-5">
+                  <li>Click Continue to LinkedIn.</li>
+                  <li>Sign in and authorize the requested profile permissions.</li>
+                  <li>Complete the callback and verify the connected profile.</li>
+                </ol>
+                <p className="text-yellow-300">Profile authorization does not authorize job discovery or application submission.</p>
+                <button type="button" onClick={() => { window.location.href = `${apiService.API_BASE_URL}/job-platforms/linkedin/start`; }} className="min-h-11 w-full rounded-xl bg-violet-600 px-4 text-sm font-medium text-white">Continue to LinkedIn</button>
+              </div>
+            )}
+
+            {setupProvider.key === 'Greenhouse' && (
+              <div className="mt-4 space-y-3">
+                <ol className="list-decimal space-y-1 pl-5 text-xs text-[#A5B3CC]">
+                  <li>Open a company's Greenhouse careers page.</li>
+                  <li>Identify the public board token.</li>
+                  <li>Enter one or more tokens separated by commas.</li>
+                  <li>Verify and save the configuration.</li>
+                </ol>
+                <label className="block text-xs font-medium text-[#A5B3CC]">Board tokens
+                  <input value={setupInput} onChange={e => setSetupInput(e.target.value)} placeholder="stripe, airbnb, databricks" className="mt-1 min-h-11 w-full rounded-xl border border-[rgba(148,163,184,0.2)] bg-[#13223D] px-3 text-sm text-white" />
+                </label>
+              </div>
+            )}
+
+            {setupProvider.key === 'Lever' && (
+              <div className="mt-4 space-y-3">
+                <ol className="list-decimal space-y-1 pl-5 text-xs text-[#A5B3CC]">
+                  <li>Open a company's Lever careers page.</li>
+                  <li>Identify the company site identifier.</li>
+                  <li>Enter one or more identifiers separated by commas.</li>
+                  <li>Verify and save the configuration.</li>
+                </ol>
+                <label className="block text-xs font-medium text-[#A5B3CC]">Company identifiers
+                  <input value={setupInput} onChange={e => setSetupInput(e.target.value)} placeholder="zoox, wealthsimple" className="mt-1 min-h-11 w-full rounded-xl border border-[rgba(148,163,184,0.2)] bg-[#13223D] px-3 text-sm text-white" />
+                </label>
+              </div>
+            )}
+
+            {['Naukri', 'Indeed', 'Foundit'].includes(setupProvider.key) && (
+              <div className="mt-4 space-y-3 text-xs text-[#A5B3CC]">
+                <p className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-3 text-yellow-300">
+                  {setupProvider.key === 'Indeed' ? 'Partner Approval Required — assisted mode.' : 'Assisted Mode Available.'}
+                </p>
+                <p>{setupProvider.key === 'Indeed'
+                  ? 'Authorized Indeed feed access requires official partnership approval and supported credentials.'
+                  : 'Direct account integration requires authorized API access. Use manual job import and open original application pages.'}</p>
+                <p>CareerMailer will not request passwords, browser cookies, or unauthorized session tokens.</p>
+              </div>
+            )}
+
+            {setupProvider.key !== 'LinkedIn' && (
+              <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button type="button" onClick={() => setSetupProvider(null)} className="min-h-11 rounded-xl border border-[rgba(148,163,184,0.2)] px-4 text-sm text-[#A5B3CC]">Cancel</button>
+                {!['Naukri', 'Indeed', 'Foundit'].includes(setupProvider.key) && (
+                  <button type="button" onClick={saveProviderSetup} disabled={setupBusy} className="min-h-11 rounded-xl bg-violet-600 px-4 text-sm font-medium text-white disabled:opacity-50">
+                    {setupBusy ? 'Please wait...' : 'Save Configuration'}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {jsearchOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl border border-violet-500/30 bg-[#0F1E35] p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold text-[#F1F5FF]">Configure JSearch</h2>
+                <p className="mt-1 text-xs text-[#8899BB]">
+                  Status: {jsearchConnected ? 'Connected' : jsearchConfigured ? 'Configured' : 'Not connected'}
+                </p>
+              </div>
+              <button type="button" onClick={() => setJsearchOpen(false)} className="text-[#8899BB] hover:text-white" aria-label="Close">
+                <X size={18} />
+              </button>
+            </div>
+
+            <ol className="mt-4 list-decimal space-y-1 pl-5 text-xs text-[#A5B3CC]">
+              <li>Visit <a className="text-violet-300 underline" href="https://rapidapi.com/" target="_blank" rel="noreferrer">RapidAPI</a>.</li>
+              <li>Create or sign in to your RapidAPI account.</li>
+              <li>Search for the JSearch API and subscribe to an available plan.</li>
+              <li>Open the API endpoint documentation and copy X-RapidAPI-Key.</li>
+              <li>Enter the key and host below, then test and save.</li>
+            </ol>
+
+            <div className="mt-5 space-y-4">
+              <label className="block text-xs font-medium text-[#A5B3CC]">
+                RapidAPI Key
+                {jsearchConfigured && <span className="ml-2 text-[#8899BB]">Saved: {jsearchMasked}</span>}
+                <div className="mt-1 flex">
+                  <input
+                    type={showJsearchKey ? 'text' : 'password'}
+                    value={jsearchKey}
+                    onChange={e => setJsearchKey(e.target.value)}
+                    placeholder={jsearchConfigured ? 'Enter a new key to replace the saved key' : 'Enter RapidAPI key'}
+                    className="min-h-11 min-w-0 flex-1 rounded-l-xl border border-[rgba(148,163,184,0.2)] bg-[#13223D] px-3 text-sm text-white outline-none"
+                  />
+                  <button type="button" onClick={() => setShowJsearchKey(v => !v)} className="flex min-h-11 items-center rounded-r-xl border border-l-0 border-[rgba(148,163,184,0.2)] px-3 text-[#A5B3CC]">
+                    {showJsearchKey ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </label>
+              <label className="block text-xs font-medium text-[#A5B3CC]">
+                RapidAPI Host
+                <input
+                  value={jsearchHost}
+                  onChange={e => setJsearchHost(e.target.value)}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[rgba(148,163,184,0.2)] bg-[#13223D] px-3 text-sm text-white outline-none"
+                />
+              </label>
+            </div>
+
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button type="button" onClick={() => setJsearchOpen(false)} className="min-h-11 rounded-xl border border-[rgba(148,163,184,0.2)] px-4 text-sm text-[#A5B3CC]">Cancel</button>
+              <button type="button" onClick={testJSearch} disabled={jsearchBusy} className="min-h-11 rounded-xl border border-violet-500/50 px-4 text-sm text-violet-300 disabled:opacity-50">
+                {jsearchBusy ? 'Please wait...' : 'Test Connection'}
+              </button>
+              <button type="button" onClick={saveJSearch} disabled={jsearchBusy} className="min-h-11 rounded-xl bg-violet-600 px-4 text-sm font-medium text-white disabled:opacity-50">Save Configuration</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* URL Fetch Wizard */}
       <div className="min-w-0 bg-[#0F1E35] border border-cyan-500/30 rounded-xl p-4 space-y-4 sm:p-5">

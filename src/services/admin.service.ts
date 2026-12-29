@@ -21,6 +21,7 @@ export interface AdminUser {
   email: string;
   mobileNumber: string | null;
   isActive: boolean;
+  smartJobAutomationEnabled: boolean;
   smtpStatus: string;
   hasResume: boolean;
   totalEmails: number;
@@ -36,6 +37,7 @@ export interface AdminUserDetail {
   email: string;
   mobileNumber: string | null;
   isActive: boolean;
+  smartJobAutomationEnabled: boolean;
   mustChangePassword: boolean;
   smtpStatus: string;
   hasResume: boolean;
@@ -79,12 +81,14 @@ export interface CreateUserPayload {
   confirmPassword: string;
   mobileNumber?: string;
   isActive: boolean;
+  smartJobAutomationEnabled: boolean;
 }
 
 export interface UpdateUserPayload {
   fullName: string;
   mobileNumber?: string;
   isActive: boolean;
+  smartJobAutomationEnabled: boolean;
 }
 
 export const adminService = {

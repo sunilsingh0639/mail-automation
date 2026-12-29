@@ -1,5 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { jobAutomationService } from '../services/job-automation.service';
 import { AppLayout } from '../components/layout/AppLayout';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { JobAutomationLayout } from '../components/job-automation/JobAutomationLayout';
@@ -80,7 +82,20 @@ function RequireUser() {
 
 /** Wrapper that renders JobAutomationLayout as a nested outlet */
 function JobAutomationShell() {
+  const { user } = useAuth();
   const navigate = useNavigate();
+  const [featureEnabled, setFeatureEnabled] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    jobAutomationService.getFeatureStatus()
+      .then(r => setFeatureEnabled(r.enabled))
+      .catch(() => setFeatureEnabled(false));
+  }, []);
+
+  if (!user?.smartJobAutomationEnabled || featureEnabled === false) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  if (featureEnabled === null) return <PageLoader />;
   return <JobAutomationLayout onClose={() => navigate('/dashboard')} />;
 }
 

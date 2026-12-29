@@ -5,6 +5,7 @@ export interface AppUser {
   name: string;
   role: 'User' | 'SuperAdmin';
   mustChangePassword?: boolean;
+  smartJobAutomationEnabled?: boolean;
 }
 
 export interface AuthSession {

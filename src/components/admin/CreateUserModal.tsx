@@ -26,7 +26,7 @@ export function CreateUserModal({ onClose, onCreated }: Props) {
 
   const [form, setForm] = useState<CreateUserPayload>({
     fullName: '', email: '', password: '', confirmPassword: '',
-    mobileNumber: '', isActive: true,
+    mobileNumber: '', isActive: true, smartJobAutomationEnabled: false,
   });
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -108,6 +108,14 @@ export function CreateUserModal({ onClose, onCreated }: Props) {
               <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${form.isActive ? 'translate-x-5' : ''}`} />
             </button>
             <span className="text-sm text-[#A5B3CC]">{form.isActive ? 'Active' : 'Inactive'}</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <label className="text-sm font-medium text-[#A5B3CC]">Smart Job Automation Access</label>
+            <button type="button" onClick={() => set('smartJobAutomationEnabled', !form.smartJobAutomationEnabled)}
+              className={`relative w-11 h-6 rounded-full transition-colors ${form.smartJobAutomationEnabled ? 'bg-[#2878ED]' : 'bg-[#A5B3CC]/30'}`}>
+              <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${form.smartJobAutomationEnabled ? 'translate-x-5' : ''}`} />
+            </button>
+            <span className="text-sm text-[#A5B3CC]">{form.smartJobAutomationEnabled ? 'Enabled' : 'Disabled'}</span>
           </div>
           <p className="text-xs text-[#A5B3CC] bg-[#0B1529] rounded-xl p-3">
             The user will be required to change their password on first login. SMTP must be configured by the user.

@@ -54,6 +54,12 @@ export const jobAutomationService = {
   // Dashboard
   getDashboard: () => get<AutomationDashboard>(`${BASE}/dashboard`),
   getProviders: () => get<JobProvider[]>(`${BASE}/providers`),
+  getJSearchConfiguration: () =>
+    get<{ configured: boolean; host: string; apiKeyMasked: string; connected: boolean; lastVerifiedAt?: string }>(`${BASE}/providers/JSearch/configuration`),
+  testJSearchConfiguration: (rapidApiKey: string, rapidApiHost: string) =>
+    post<unknown>(`${BASE}/providers/JSearch/test`, { rapidApiKey, rapidApiHost }),
+  saveJSearchConfiguration: (rapidApiKey: string, rapidApiHost: string) =>
+    post<unknown>(`${BASE}/providers/JSearch/configuration`, { rapidApiKey, rapidApiHost }),
   connectProvider: (key: string, accountLabel?: string) =>
     post<ProviderDiscoveryResult | null>(`${BASE}/providers/${encodeURIComponent(key)}/connect`, { accountLabel }),
   disconnectProvider: (key: string) =>
