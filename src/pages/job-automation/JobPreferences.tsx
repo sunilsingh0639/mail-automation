@@ -123,13 +123,13 @@ export default function JobPreferencesPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-[#A5B3CC] mb-2">Min Experience (years)</label>
-            <input type="number" min={0} max={20} value={pref.minExperienceYears}
+            <input type="number" min={0} max={20} step={0.5} value={pref.minExperienceYears}
               onChange={e => setPref(p => ({ ...p, minExperienceYears: +e.target.value }))}
               className="w-full bg-[#0A1628] border border-[rgba(148,163,184,0.15)] rounded-xl px-3 py-2 text-sm text-[#F1F5FF] focus:outline-none focus:border-violet-500" />
           </div>
           <div>
             <label className="block text-sm font-medium text-[#A5B3CC] mb-2">Max Experience (years)</label>
-            <input type="number" min={0} max={30} value={pref.maxExperienceYears}
+            <input type="number" min={0} max={30} step={0.5} value={pref.maxExperienceYears}
               onChange={e => setPref(p => ({ ...p, maxExperienceYears: +e.target.value }))}
               className="w-full bg-[#0A1628] border border-[rgba(148,163,184,0.15)] rounded-xl px-3 py-2 text-sm text-[#F1F5FF] focus:outline-none focus:border-violet-500" />
           </div>

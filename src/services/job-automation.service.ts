@@ -12,6 +12,21 @@ interface ProviderDiscoveryResult {
   duplicatesSkipped: number;
   errorMessage?: string;
   httpStatusCode?: number;
+  totalJobsFetched: number;
+  matchedJobs: number;
+  existingJobsMatched: number;
+  unmatchedJobs: number;
+  invalidRecords: number;
+  inBatchDuplicates: number;
+  crossProviderDuplicates: number;
+  currentUserDatabaseDuplicates: number;
+  providers: Array<{
+    provider: string;
+    status: string;
+    jobsFetched: number;
+    jobDiscoveryEnabled: boolean;
+    message?: string;
+  }>;
 }
 
 interface ApiResponse<T> { success: boolean; message: string; data: T; }

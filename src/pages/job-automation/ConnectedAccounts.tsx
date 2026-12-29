@@ -23,6 +23,9 @@ export default function ConnectedAccountsPage() {
   const [providers, setProviders] = useState<JobProvider[]>([]);
   const [providerAction, setProviderAction] = useState<string | null>(null);
   const [discovering, setDiscovering] = useState(false);
+  const [lastDiscovery, setLastDiscovery] = useState<
+    Awaited<ReturnType<typeof jobAutomationService.discoverJobs>> | null
+  >(null);
   const [urlInput, setUrlInput] = useState('');
   const [fetching, setFetching] = useState(false);
   const [fetchResult, setFetchResult] = useState<UrlFetchResult | null>(null);
@@ -170,9 +173,12 @@ export default function ConnectedAccountsPage() {
     setPreferencesRequired(false);
     try {
       const result = await jobAutomationService.discoverJobs();
+      setLastDiscovery(result);
       await jobAutomationService.getProviders().then(setProviders);
       if (result.success)
-        toast.success(`${result.jobsAdded} jobs discovered; ${result.duplicatesSkipped} duplicates skipped`);
+        toast.success(result.jobsAdded === 0 && result.duplicatesSkipped > 0
+          ? `${result.duplicatesSkipped} duplicate jobs skipped for your account; ${result.existingJobsMatched} existing matching jobs remain visible`
+          : `${result.jobsAdded} jobs discovered; ${result.duplicatesSkipped} duplicates skipped`);
       else {
         const message = result.errorMessage || 'Job discovery failed';
         setPreferencesRequired(/preferences|job title|keyword/i.test(message));
@@ -286,6 +292,29 @@ export default function ConnectedAccountsPage() {
             <Globe size={14} /> {discovering ? 'Discovering...' : 'Discover Jobs'}
           </button>
         </div>
+        {lastDiscovery && (
+          <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-4 text-xs text-[#A5B3CC]">
+            <p className="mb-3 text-sm font-semibold text-[#F1F5FF]">Last discovery</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <span>Fetched: <b className="text-white">{lastDiscovery.totalJobsFetched}</b></span>
+              <span>Matched: <b className="text-white">{lastDiscovery.matchedJobs}</b></span>
+              <span>New: <b className="text-white">{lastDiscovery.jobsAdded}</b></span>
+              <span>Existing matching: <b className="text-white">{lastDiscovery.existingJobsMatched}</b></span>
+              <span>Invalid: <b className="text-white">{lastDiscovery.invalidRecords}</b></span>
+              <span>In-response duplicates: <b className="text-white">{lastDiscovery.inBatchDuplicates}</b></span>
+              <span>Current-user duplicates: <b className="text-white">{lastDiscovery.currentUserDatabaseDuplicates}</b></span>
+              <span>Cross-provider duplicates: <b className="text-white">{lastDiscovery.crossProviderDuplicates}</b></span>
+            </div>
+            {lastDiscovery.providers?.length > 0 && (
+              <div className="mt-3 space-y-1">
+                {lastDiscovery.providers.map(p => (
+                  <p key={p.provider}>{p.provider}: {p.status} — {p.jobsFetched} fetched
+                    {p.message ? ` — ${p.message}` : ''}</p>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {providers.map(provider => (
             <div key={provider.key} className="bg-[#0F1E35] border border-[rgba(148,163,184,0.1)] rounded-xl p-4 space-y-3">
